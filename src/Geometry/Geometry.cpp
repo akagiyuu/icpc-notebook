@@ -28,7 +28,7 @@ int ccw(P a, P b, P c) {
 }
 bool intersectLL(const L &l, const L &m) {
 	return abs(cross(l[1] - l[0], m[1] - m[0])) > EPS ||
-	       abs(cross(l[1] - l[0], m[0] - l[0])) < EPS; 
+	       abs(cross(l[1] - l[0], m[0] - l[0])) < EPS;
 }
 bool intersectLS(const L &l, const L &s) {
 	double c1 = cross(l[1] - l[0], s[0] - l[0]), c2 = cross(l[1] - l[0], s[1] - l[0]);
