@@ -6,6 +6,10 @@ long long on_border(const vector<P>& poly){
     return res;
 }
 long long on_interior(const vector<P>& poly){
-    long long res = 2 + 2 * area(poly) - on_border(poly);
-    return res >> 1;
+    int n = poly.size();
+    if (n < 3) return 0;
+    long long area2 = 0;
+    for (int i = 0, j = n - 1; i < n; j = i++)
+        area2 += poly[j].x * poly[i].y - poly[j].y * poly[i].x;
+    return (2 + abs(area2) - on_border(poly)) >> 1;
 }

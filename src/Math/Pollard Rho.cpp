@@ -1,4 +1,4 @@
-static std::mt19937_64 rng((unsigned)chrono::high_resolution_clock::now().time_since_epoch().count());
+//define rng
 const ull prime[] = {2ull, 3ull, 5ull, 7ull, 11ull, 13ull, 17ull, 19ull, 23ull, 29ull, 31ull, 37ull};
 const ull bases[] = {2ull, 325ull, 9375ull, 28178ull, 450775ull, 9780504ull, 1795265022ull};
 bool is_prime(ull n) {
@@ -20,7 +20,6 @@ bool is_prime(ull n) {
         return false;
     };
     for (ull a : bases) {
-        if (a >= n) continue;
         if (!check(a)) return false;
     }
     return true;
@@ -34,7 +33,7 @@ ull pollards_rho(ull n) {
         ull c = dist(rng);
         ull m = 128; // tuning parameter
         ull g = 1, r = 1, q = 1;
-        auto f = [&](ull x)->ull { return (mulmod(x, x, n) + c) % n; };
+        auto f = [&](ull x)->ull { ull y = mulmod(x, x, n); return y >= n - c ? y - (n - c) : y + c; };
         ull x, ys;
         while (g == 1) {
             x = y;

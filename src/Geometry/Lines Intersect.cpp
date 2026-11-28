@@ -8,7 +8,8 @@ struct seg {
 };
 bool operator<(const seg& a, const seg& b) {
     double x = max(min(a.p.x, a.q.x), min(b.p.x, b.q.x));
-    return a.get_y(x) < b.get_y(x) - EPS;
+    double ya = a.get_y(x), yb = b.get_y(x);
+    return abs(ya - yb) > EPS ? ya < yb : a.id < b.id;
 }
 struct event {
     double x;
@@ -16,14 +17,13 @@ struct event {
     event() {}
     event(double x, int tp, int id) : x(x), tp(tp), id(id) {}
     bool operator<(const event& e) const {
-        if (abs(x - e.x) > EPS) return x < e.x;
-        return tp > e.tp;
+        return x != e.x ? x < e.x : tp > e.tp;
     }
 };
 set<seg> s;
 vector<set<seg>::iterator> where;
 pair<int, int> solve(const vector<seg>& a) {
-    int n = (int)a.size();
+    int n = a.size();
     vector<event> e;
     for (int i = 0; i < n; ++i) {
         e.push_back(event(min(a[i].p.x, a[i].q.x), +1, i));
@@ -31,22 +31,19 @@ pair<int, int> solve(const vector<seg>& a) {
     }
     sort(e.begin(), e.end());
     s.clear();
-    where.resize(a.size());
+    where.resize(n);
     for (int i = 0; i < e.size(); ++i) {
         int id = e[i].id;
         if (e[i].tp == +1) {
-            set<seg>::iterator nxt = s.lower_bound(a[id]), prv = prev(nxt);
-            if (nxt != s.end() && intersect(*nxt, a[id]))
-                return make_pair(nxt->id, id);
-            if (prv != s.end() && intersect(*prv, a[id]))
-                return make_pair(prv->id, id);
+            auto nxt = s.lower_bound(a[id]), prv = nxt == s.begin() ? s.end() : prev(nxt);
+            if (nxt != s.end() && intersect(*nxt, a[id])) return {nxt->id, id};
+            if (prv != s.end() && intersect(*prv, a[id])) return {prv->id, id};
             where[id] = s.insert(nxt, a[id]);
         } else {
-            set<seg>::iterator nxt = next(where[id]), prv = prev(where[id]);
-            if (nxt != s.end() && prv != s.end() && intersect(*nxt, *prv))
-                return make_pair(prv->id, nxt->id);
+            auto nxt = next(where[id]), prv = where[id] == s.begin() ? s.end() : prev(where[id]);
+            if (nxt != s.end() && prv != s.end() && intersect(*nxt, *prv)) return {prv->id, nxt->id};
             s.erase(where[id]);
         }
     }
-    return make_pair(-1, -1);
+    return {-1, -1};
 }

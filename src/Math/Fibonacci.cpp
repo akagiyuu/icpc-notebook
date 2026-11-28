@@ -1,5 +1,5 @@
 pair<int, int> f(int n) {
-    if(n == 0) return { 0, 1 };
+    if(n <= 0) return { 0, 1 };
     auto [a, b] = f(n >> 1);
     int c = a * (2 * b - a);
     int d = a * a + b * b;

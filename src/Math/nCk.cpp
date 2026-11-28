@@ -34,17 +34,15 @@ int C_prime_pow(int n, int k, int p, int p_pow, int power_count) {
 		if (__gcd(i, p) == 1)
 			f[i] = f[i] * i % p_pow;
 	}
-	auto calc_f = [&](int x) {
-		int r = 1;
-		if (x == 0) return 1LL;
-		r = powmod(f[p_pow], x / p_pow, p_pow);
-		r = r * f[x % p_pow] % p_pow;
-		return r;
+	auto calc_f = [&](int x) -> int {
+		if (x == 0) return 1;
+		int r = powmod(f[p_pow], x / p_pow, p_pow);
+		return r * f[x % p_pow] % p_pow;
 	};
 	auto calc_g = [&](int x) {
 		int r = 1;
-		for (int cur = 1; x / cur; cur *= p)
-			r = r * calc_f(x / cur) % p_pow;
+		for (int y = x; y > 0; y /= p)
+			r = r * calc_f(y) % p_pow;
 		return r;
 	};
 	int gn = calc_g(n), gk = calc_g(k), gnk = calc_g(n - k);

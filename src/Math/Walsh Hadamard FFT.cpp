@@ -1,27 +1,14 @@
-#define MAX 1048576
-const int OR = 0; const int AND = 1; const int XOR = 2;
-long long P1[MAX], P2[MAX];
-void walsh_transform(long long *ar, int n, int conv_type) {
-	if (!n) return;
-	int m = n >> 1;
-	walsh_transform(ar, m, conv_type);
-	walsh_transform(ar + m, m, conv_type);
-	for (int i = 0; i < m; i++) {
-		long long x = ar[i], y = ar[i + m];
-		if (conv_type == OR) ar[i] = x, ar[i + m] = x + y;
-		if (conv_type == AND) ar[i] = x + y, ar[i + m] = y;
-		if (conv_type == XOR) ar[i] = x + y, ar[i + m] = x - y;
-	}
+const int OR = 0, AND = 1, XOR = 2;
+void walsh(long long *a, int n, int tp, bool inv = false) {
+	for (int len = 1; len < n; len <<= 1)
+		for (int i = 0; i < n; i += len << 1)
+			for (int j = 0; j < len; ++j) {
+				long long x = a[i + j], y = a[i + j + len];
+				if (tp == OR) a[i + j + len] = inv ? y - x : x + y;
+				else if (tp == AND) a[i + j] = inv ? x - y : x + y;
+				else if (inv) a[i + j] = (x + y) / 2, a[i + j + len] = (x - y) / 2;
+				else a[i + j] = x + y, a[i + j + len] = x - y;
+			}
 }
-void inverse_walsh_transform(long long *ar, int n, int conv_type) {
-	if (!n) return;
-	int m = n >> 1;
-	inverse_walsh_transform(ar, m, conv_type);
-	inverse_walsh_transform(ar + m, m, conv_type);
-	for (int i = 0; i < m; i++) {
-		long long x = ar[i], y = ar[i + m];
-		if (conv_type == OR) ar[i] = x, ar[i + m] = y - x;
-		if (conv_type == AND) ar[i] = x - y, ar[i + m] = y;
-		if (conv_type == XOR) ar[i] = (x + y) >> 1, ar[i + m] = (x - y) >> 1;
-	}
-}
+void walsh_transform(long long *ar, int n, int tp) { walsh(ar, n, tp, false); }
+void inverse_walsh_transform(long long *ar, int n, int tp) { walsh(ar, n, tp, true); }

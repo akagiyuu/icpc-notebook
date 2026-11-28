@@ -1,6 +1,6 @@
 pair<int, int> crt(const vector<int> &r, const vector<int> &m) {
 	int r0 = 0, m0 = 1;
-	for (int i = 0; i < (int)r.size(); i++) {
+	for (int i = 0; i < r.size(); i++) {
 		int r1 = r[i] % m[i], m1 = m[i];
 		if (r1 < 0) r1 += m1;
 		int x, y;

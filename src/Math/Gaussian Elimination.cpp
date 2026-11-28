@@ -1,6 +1,6 @@
 int gauss(vector<vector<double> > a, vector<double> &ans) {
-	int n = (int)a.size();
-	int m = (int)a[0].size() - 1;
+	int n = a.size();
+	int m = n ? a[0].size() - 1 : 0;
 	vector<int> where(m, -1);
 	for (int col = 0, row = 0; col < m && row < n; ++col) {
 		int sel = row;
@@ -12,7 +12,7 @@ int gauss(vector<vector<double> > a, vector<double> &ans) {
 			swap(a[sel][i], a[row][i]);
 		where[col] = row;
 		for (int i = 0; i < n; ++i) {
-			if (i != row) {
+			if (i != row && abs(a[i][col]) > EPS) {
 				double c = a[i][col] / a[row][col];
 				for (int j = col; j <= m; ++j)
 					a[i][j] -= a[row][j] * c;

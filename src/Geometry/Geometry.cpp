@@ -20,18 +20,19 @@ double dot(const P &a, const P &b) { return real(conj(a) * b); }
 int ccw(P a, P b, P c) {
 	b -= a;
 	c -= a;
-	if (cross(b, c) > 0) return +1; // counter clockwise
-	if (cross(b, c) < 0) return -1; // clockwise
-	if (dot(b, c) < 0) return +2; // c--a--b on line
-	if (norm(b) < norm(c)) return -2; // a--b--c on line
+	if (cross(b, c) > EPS) return +1; // counter clockwise
+	if (cross(b, c) < -EPS) return -1; // clockwise
+	if (dot(b, c) < -EPS) return +2; // c--a--b on line
+	if (abs(b) < abs(c) - EPS) return -2; // a--b--c on line
 	return 0;
 }
 bool intersectLL(const L &l, const L &m) {
-	return abs(cross(l[1] - l[0], m[1] - m[0])) > EPS || // non-parallel
-	       abs(cross(l[1] - l[0], m[0] - l[0])) < EPS; // same line
+	return abs(cross(l[1] - l[0], m[1] - m[0])) > EPS ||
+	       abs(cross(l[1] - l[0], m[0] - l[0])) < EPS; 
 }
 bool intersectLS(const L &l, const L &s) {
-	return cross(l[1] - l[0], s[0] - l[0]) * cross(l[1] - l[0], s[1] - l[0]) < EPS;
+	double c1 = cross(l[1] - l[0], s[0] - l[0]), c2 = cross(l[1] - l[0], s[1] - l[0]);
+	return !(c1 > EPS && c2 > EPS) && !(c1 < -EPS && c2 < -EPS);
 }
 bool intersectLP(const L &l, const P &p) {
 	return abs(cross(l[1] - p, l[0] - p)) < EPS;
@@ -40,23 +41,19 @@ bool intersectSS(const L &s, const L &t) {
 	return ccw(s[0], s[1], t[0]) * ccw(s[0], s[1], t[1]) <= 0 && ccw(t[0], t[1], s[0]) * ccw(t[0], t[1], s[1]) <= 0;
 }
 bool intersectSS2(const L &s, const L &t) {
-	for (int i = 0; i < 2; i++) {
-		if (ccw(s[0], s[1], t[i]) == 0) {
-			int c = ccw(s[0], s[1], t[!i]);
-			if (s[0] == t[i]) {
-				if (c != -2 && c)
-					return 0;
-			} else if (s[1] == t[i]) {
-				if (c != 2 && c)
-					return 0;
-			} else if (abs(c) == 1)
-				return 0;
+	auto ok = [](const L &a, const L &b) {
+		for (int i = 0; i < 2; i++) if (ccw(a[0], a[1], b[i]) == 0) {
+			int c = ccw(a[0], a[1], b[!i]);
+			if (abs(a[0] - b[i]) < EPS) { if (c != -2 && c) return false; }
+			else if (abs(a[1] - b[i]) < EPS) { if (c != 2 && c) return false; }
+			else if (abs(c) == 1) return false;
 		}
-	}
-	return ccw(s[0], s[1], t[0]) * ccw(s[0], s[1], t[1]) <= 0 && ccw(t[0], t[1], s[0]) * ccw(t[0], t[1], s[1]) <= 0;
+		return true;
+	};
+	return ok(s, t) && ok(t, s) && intersectSS(s, t);
 }
 bool intersectSP(const L &s, const P &p) {
-	return abs(s[0] - p) + abs(s[1] - p) - abs(s[1] - s[0]) < EPS; // triangle inequality
+	return abs(s[0] - p) + abs(s[1] - p) - abs(s[1] - s[0]) < EPS;
 }
 P projection(const L &l, const P &p) {
 	double t = dot(p - l[0], l[0] - l[1]) / norm(l[0] - l[1]);
@@ -80,81 +77,62 @@ double distanceSS(const L &s, const L &t) {
 	if (intersectSS(s, t)) return 0;
 	return min(min(distanceSP(s, t[0]), distanceSP(s, t[1])), min(distanceSP(t, s[0]), distanceSP(t, s[1])));
 }
-P crosspoint(const L &l, const L &m) {
-	double A = cross(l[1] - l[0], m[1] - m[0]);
-	double B = cross(l[1] - l[0], l[1] - m[0]);
-	if (abs(A) < EPS && abs(B) < EPS) return m[0]; // same line
-	assert(abs(A) >= EPS);
-	return m[0] + B / A * (m[1] - m[0]);
-}
 double area(const G &g) {
 	double A = 0;
-	for (int i = 0; i < (int)g.size(); ++i)
-		A += cross(g[i], next(g, i));
+	for (int i = 0; i < g.size(); ++i) A += cross(g[i], nxt(g, i));
 	return abs(A / 2);
- }
+}
 P centroid(const vector<P> &v) {
 	double S = 0;
 	P res = P(0, 0);
-	for (int i = 0; i < (int)v.size(); i++) {
-		int j = i + 1;
-		if (j == (int)v.size()) j = 0;
-		double tmp = cross(v[i], v[j]);
+	for (int i = 0; i < v.size(); i++) {
+		P p = nxt(v, i);
+		double tmp = cross(v[i], p);
 		S += tmp;
-		res += (v[i] + v[j]) * tmp;
+		res += (v[i] + p) * tmp;
 	}
-	S /= 2;
-	res /= 6 * S;
-	return res;
+	return res / (6 * (S / 2));
 }
 double min_manhattanSP(const L &l, const P &p) {
 	double res = INF;
-	L xl = L(p, p + P(1, 0));
-	if (intersectLS(xl, l)) {
-		P cp = crosspoint(xl, l);
-		double d = abs(p - cp);
-		res = min(res, d);
-	}
-	L yl = L(p, p + P(0, 1));
-	if (intersectLS(yl, l)) {
-		P cp = crosspoint(yl, l);
-		double d = abs(p - cp);
-		res = min(res, d);
-	}
+	L xl = L(p, p + P(1, 0)), yl = L(p, p + P(0, 1));
+	if (abs(l[1].imag() - l[0].imag()) > EPS && intersectLS(xl, l))
+		res = min(res, abs(p - crosspoint(xl, l)));
+	if (abs(l[1].real() - l[0].real()) > EPS && intersectLS(yl, l))
+		res = min(res, abs(p - crosspoint(yl, l)));
 	res = min(res, abs(l[0].real() - p.real()) + abs(l[0].imag() - p.imag()));
 	res = min(res, abs(l[1].real() - p.real()) + abs(l[1].imag() - p.imag()));
 	return res;
 }
 bool convex_contain(const G &g, const P &p) {
-	for (int i = 0; i < (int)g.size(); i++)
-		if (ccw(g[i], next(g, i), p) == -1)
-			return 0;
-	return 1;
+	int n = g.size();
+	if (n == 0) return 0;
+	if (n == 1) return abs(g[0] - p) < EPS;
+	if (n == 2) return intersectSP(L(g[0], g[1]), p);
+	if (cross(g[1] - g[0], p - g[0]) < -EPS || cross(g[n - 1] - g[0], p - g[0]) > EPS) return 0;
+	int lo = 1, hi = n - 1;
+	while (hi - lo > 1) {
+		int mid = (lo + hi) >> 1;
+		(cross(g[mid] - g[0], p - g[0]) >= 0 ? lo : hi) = mid;
+	}
+	if (abs(cross(g[hi] - g[lo], g[0] - g[lo])) <= EPS)
+		return intersectSP(L(g[0], g[lo]), p) || intersectSP(L(g[0], g[hi]), p);
+	return cross(g[hi] - g[lo], p - g[lo]) >= -EPS;
 }
 bool intersectGG(const G &g1, const G &g2) {
-	if (convex_contain(g1, g2[0])) return 1;
-	if (convex_contain(g2, g1[0])) return 1;
-	for (int i = 0; i < (int)g1.size(); i++) {
-		for (int j = 0; j < (int)g2.size(); j++) {
-			if (intersectSS(L(g1[i], next(g1, i)), L(g2[j], next(g2, j))))
+	if (g1.empty() || g2.empty()) return 0;
+	if (convex_contain(g1, g2[0]) || convex_contain(g2, g1[0])) return 1;
+	for (int i = 0; i < g1.size(); i++)
+		for (int j = 0; j < g2.size(); j++)
+			if (intersectSS(L(g1[i], nxt(g1, i)), L(g2[j], nxt(g2, j))))
 				return 1;
-		}
-	}
 	return 0;
-}
-double distanceGP(const G &g, const P &p) {
-	if (convex_contain(g, p)) return 0;
-	double res = INF;
-	for (int i = 0; i < g.size(); i++) {
-		res = min(res, distanceSP(L(g[i], next(g, i)), p));
-	}
-	return res;
 }
 L bisector(const P &a, const P &b) {
 	P A = (a + b) * P(0.5, 0);
-	return L(A, A + (b - a) * P(0, PI / 2));
+	return L(A, A + (b - a) * P(0, 1));
 }
-double angle(const P &a, const P &b) { // Goc dinh huong a -> b [0,2pi)
+double angle(const P &a, const P &b) {
 	double ret = arg(b) - arg(a);
 	return (ret >= 0) ? ret : ret + 2 * PI;
 }
@@ -162,7 +140,7 @@ double angle2(const P &a, const P &b) { return min(angle(a, b), angle(b, a)); }
 P rotate(P p, double ang) { return p * P(cos(ang), sin(ang)); }
 L rotate(L l, double ang) { return L(rotate(l[0], ang), rotate(l[1], ang)); }
 int intersectCL(const C &c, const L &l, vector<P> &res) {
-    P pr = projection(l, c.p); // projection of center onto line
+    P pr = projection(l, c.p);
     double d = abs(pr - c.p);
     if (d > c.r + EPS) return 0;
     if (abs(d - c.r) < EPS) {
@@ -170,7 +148,7 @@ int intersectCL(const C &c, const L &l, vector<P> &res) {
         return 1;
     }
     double len = abs(l[1] - l[0]);
-    P dir = (l[1] - l[0]) / len; // unit direction along line
+    P dir = (l[1] - l[0]) / len;
     double h = sqrt(max(0.0, c.r * c.r - d * d));
     res.push_back(pr + dir * h);
     res.push_back(pr - dir * h);
@@ -178,16 +156,16 @@ int intersectCL(const C &c, const L &l, vector<P> &res) {
 }
 int intersectCC(const C &c1, const C &c2, vector<P> &res) {
     double d = abs(c2.p - c1.p);
-    if (d < EPS) { // concentric
-        if (abs(c1.r - c2.r) < EPS) return -1; // coincident
+    if (d < EPS) {
+        if (abs(c1.r - c2.r) < EPS) return -1;
         return 0;
     }
-    if (d > c1.r + c2.r + EPS) return 0; // too far
-    if (d < fabs(c1.r - c2.r) - EPS) return 0; // one inside another
+    if (d > c1.r + c2.r + EPS) return 0;
+    if (d < fabs(c1.r - c2.r) - EPS) return 0;
     double a = (c1.r*c1.r - c2.r*c2.r + d*d) / (2.0 * d);
-    P mid = c1.p + (c2.p - c1.p) * (a / d); // point on radical line
-    P perp = (c2.p - c1.p) * P(0, 1); // rotated by +90 deg
-    L line(mid - perp, mid + perp);   // any two distinct points on the radical line
+    P mid = c1.p + (c2.p - c1.p) * (a / d);
+    P perp = (c2.p - c1.p) * P(0, 1);
+    L line(mid - perp, mid + perp);
     return intersectCL(c1, line, res);
 }
 vector<L> tangentCC(const C &c1, const C &c2) {
@@ -195,19 +173,24 @@ vector<L> tangentCC(const C &c1, const C &c2) {
     P p1 = c1.p, p2 = c2.p;
     double r1 = c1.r, r2 = c2.r;
     double d = abs(p2 - p1);
-    if (d < EPS) return res; // concentric: no (distinct) tangents
+    if (d < EPS) return res;
     P u = (p2 - p1) / d;
-    for (int s = -1; s <= 1; s += 2) { // s = -1 (internal tangents), s = +1 (external tangents)
+    for (int s = -1; s <= 1; s += 2) {
         double r = (r1 - s * r2) / d;
-        if (r * r > 1 + EPS) continue; // no solution
+        if (r * r > 1 + EPS) continue;
         double h = sqrt(max(0.0, 1 - r * r));
-        P v = u * P(0, 1); // perpendicular to u
+        P v = u * P(0, 1);
+        if (h < EPS) {
+            P t = p1 + u * (r1 * (r > 0 ? 1 : -1));
+            res.push_back(L(t, t + v));
+            continue;
+        }
         for (int sign = -1; sign <= 1; sign += 2) {
-            P dir = u * r + v * (h * sign); // unit vector
+            P dir = u * r + v * (h * sign);
             P t1 = p1 + dir * r1;
             P t2 = p2 + dir * (r2 * s);
             res.push_back(L(t1, t2));
         }
-    }
+}
     return res;
 }

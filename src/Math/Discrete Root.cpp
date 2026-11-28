@@ -1,4 +1,5 @@
 int generator(int p) {
+	if (p == 2) return 1;
 	vector<int> fact;
 	int phi = p - 1, n = phi;
 	// TODO: implement factorize phi and save to fact
@@ -14,7 +15,8 @@ int generator(int p) {
 	return -1;
 }
 vector<int> discrete_root(int n, int k, int a) {
-	if (a == 0) return {0};
+	a = (a % n + n) % n;
+	if (a == 0) return k ? vector<int>{0} : vector<int>{};
 	int g = generator(n);
 	if (g == -1) return {};
 	int base = powmod(g, k, n);

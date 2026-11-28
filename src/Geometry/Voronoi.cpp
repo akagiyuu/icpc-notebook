@@ -1,11 +1,10 @@
 G convex_cut(const G &g, const L &l) {
 	G Q;
-	for (int i = 0; i < (int)g.size(); i++) {
-		P A = curr(g, i), B = next(g, i);
-		if (ccw(l[0], l[1], A) != -1)
-			Q.push_back(A);
-		if (ccw(l[0], l[1], A) * ccw(l[0], l[1], B) < 0)
-			Q.push_back(crosspoint(L(A, B), l));
+	for (int i = 0; i < g.size(); i++) {
+		P A = g[i], B = nxt(g, i);
+		int ca = ccw(l[0], l[1], A), cb = ccw(l[0], l[1], B);
+		if (ca != -1) Q.push_back(A);
+		if (ca * cb == -1) Q.push_back(crosspoint(L(A, B), l));
 	}
 	return Q;
 }
