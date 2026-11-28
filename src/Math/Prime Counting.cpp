@@ -9,14 +9,14 @@ constexpr auto fast_div = [](const ll &a, const int &b) -> ll { return double(a)
 void sieve() {
 	is_prime[2] = true;
 	for (int i = 3; i < N; i += 2) is_prime[i] = true;
-	for (int i = 3; i * i < N; i += 2) {
+	for (int i = 3; i * i < N; i += 2)
 		for (int j = i * i; is_prime[i] && j < N; j += (i << 1))
             is_prime[j] = false;
 	for (int i = 1; i < N; i++) {
 		pi[i] = pi[i - 1] + is_prime[i];
 		if (is_prime[i]) primes.push_back(i);
 	}
-}
+ }
 void gen() {
 	int i, j;
 	sieve();
