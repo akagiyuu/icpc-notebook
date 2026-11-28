@@ -1,8 +1,6 @@
 static std::mt19937_64 rng((unsigned)chrono::high_resolution_clock::now().time_since_epoch().count());
-
 const ull prime[] = {2ull, 3ull, 5ull, 7ull, 11ull, 13ull, 17ull, 19ull, 23ull, 29ull, 31ull, 37ull};
 const ull bases[] = {2ull, 325ull, 9375ull, 28178ull, 450775ull, 9780504ull, 1795265022ull};
-
 bool is_prime(ull n) {
     if (n < 2) return false;
     for (ull p : prime) {
@@ -31,14 +29,12 @@ ull pollards_rho(ull n) {
     if (n % 2 == 0) return 2;
     if (n % 3 == 0) return 3;
     std::uniform_int_distribution<ull> dist(2, n - 1);
-
     while (true) {
         ull y = dist(rng);
         ull c = dist(rng);
         ull m = 128; // tuning parameter
         ull g = 1, r = 1, q = 1;
         auto f = [&](ull x)->ull { return (mulmod(x, x, n) + c) % n; };
-
         ull x, ys;
         while (g == 1) {
             x = y;

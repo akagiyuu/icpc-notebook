@@ -1,3 +1,5 @@
+name: Release Notebook
+
 on:
   push:
     branches: ["main"]
@@ -14,17 +16,26 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: oven-sh/setup-bun@v2
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          bun-version: latest
+          python-version: "3.12"
 
-      - run: bun install -g codes2pdf
-
-      - run: |
+      - name: Install TeX Live and tools
+        run: |
           sudo apt-get update
-          sudo apt-get install -y texlive
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            poppler-utils \
+            g++
 
-      - run: codes2pdf ./src -a "FPTU-SRO" -i "SRO"
+      - name: Verify src and build 25-page notebook PDF
+        run: |
+          python .github/scripts/check_src.py
+          python .github/scripts/build_notebook.py ./src -a "FPTU-SRO" -i "SRO" -o notebook.pdf --max-pages 25
 
       - id: tag_version
         uses: mathieudutour/github-tag-action@v6.2

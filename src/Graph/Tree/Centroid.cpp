@@ -6,7 +6,6 @@ int dfs_size(int u, int p) {
     }
     return sz[u];
 }
-
 int find_centroid(int u, int p, int tot) {
     for (int v : adj[u]) {
         if (v != p && !vis[v] && sz[v] > tot / 2)
@@ -21,15 +20,12 @@ void dfs_distance(int u, int p, int d, vector<int> &dist) {
             dfs_distance(v, u, d + 1, dist);
     }
 }
-
 void decompose(int u, int p) {
     int tot = dfs_size(u, -1);
     int c = find_centroid(u, -1, tot);
     vis[c] = 1;
     par_centroid[c] = (p == -1 ? c : p);
-
     process_centroid(c);
-
     for (int v : adj[c]) {
         if (!vis[v])
             decompose(v, c);

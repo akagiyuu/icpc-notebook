@@ -1,13 +1,11 @@
 const int N = 50000, INF = 1e9;
 int mx[N], my[N], d[N], nx, ny;
 vector<int> g[N];
-
 bool dfs(int u, int mind) {
     for (int v : g[u]) if(my[v] == -1 ? d[u] == mind : d[my[v]] == d[u]+1 && dfs(my[v], mind)) return mx[u] = v, my[v] = u, true;
     d[u] = INF;
     return false;
 }
-
 int maxMatch() {
     int matching = 0;
     fill(mx, mx + nx, -1); fill(my, my + ny, -1);

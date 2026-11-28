@@ -8,7 +8,6 @@
 const int MAX_NODES = 1e7 + 5; // N, Q <= 2e5 -> ~9e6 nodes (~110MB)
 struct Node { int l, r, val; } tr[MAX_NODES];
 int n_nodes = 0, n, ver[200005];
-
 int build(int l, int r) {
     int id = ++n_nodes;
     if (l == r) return tr[id].val = -1, id;

@@ -1,5 +1,4 @@
 using Poly = vector<int>;
-
 static inline void norm(Poly &a) {
     while (!a.empty() && a.back() == 0) a.pop_back();
 }
@@ -109,11 +108,9 @@ static Poly pow_poly(const Poly &p_in, int k, size_t n) {
         Poly res = pow_poly(q, k, new_n);
         return mul_xk(res, r * (size_t)k);
     }
-
     const int THRESHOLD = 32;
     int deg = (int)p.size() - 1;
     if (deg <= THRESHOLD) return pow_dn(p, k, n);
-
     if (k <= THRESHOLD) {
         if (k == 0) { Poly one(1,1); return mod_xk(one,n); }
         Poly base = mod_xk(p, n);
@@ -126,7 +123,6 @@ static Poly pow_poly(const Poly &p_in, int k, size_t n) {
         }
         return mod_xk(res, n);
     }
-
     int j = p[0];
     int jinv = inv_mod(j);
     Poly t = p;

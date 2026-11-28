@@ -6,9 +6,7 @@ struct PersistentSeg {
     };
     vector<Node> seg;
     int n; // array size (1..n)
-
     PersistentSeg(int _n = 0) { init(_n); }
-
     void init(int _n) {
         n = _n;
         seg.clear();

@@ -1,10 +1,8 @@
 const int maxe = 100111, maxv = 100;
-
 // Index from 0, running time O(E*V)
 namespace chuliu {
     struct Cost;
     vector<Cost> costlist;
-
     struct Cost {
         int id, val, used, a, b, pos;
         Cost() { val = -1; used = 0; }
@@ -13,7 +11,7 @@ namespace chuliu {
             pos = costlist.size(); costlist.push_back(*this);
         }
         Cost(int _a, int _b) {
-            a = _a; b = _b; id = -1; val = costlist[a].val-costlist[b].val; 
+            a = _a; b = _b; id = -1; val = costlist[a].val-costlist[b].val;
             used = 0; pos = costlist.size(); costlist.push_back(*this);
         }
         void push() {
@@ -23,7 +21,6 @@ namespace chuliu {
             }
         }
     };
-
     struct Edge {
         int u, v;
         Cost cost;
@@ -32,18 +29,14 @@ namespace chuliu {
             u = _u; v = _v; cost = Cost(id, c, 0);
         }
     } edge[maxe];
-
     int n, m, root, pre[maxv], node[maxv], vis[maxv], best[maxv];
-
     void init(int _n) {
         n = _n; m = 0;
         costlist.clear();
     }
-
     void add(int id, int u, int v, int c) {
         edge[m++] = Edge(id, u, v, c);
     }
-
     int mst(int root) {
         int ret = 0;
         while (true) {
@@ -82,10 +75,8 @@ namespace chuliu {
             n = cntnode;
             root = node[root];
         }
-
         return ret;
     }
-
     vector<int> trace() {
         vector<int> ret;
         FORD(i, costlist.size()-1,0) costlist[i].push();

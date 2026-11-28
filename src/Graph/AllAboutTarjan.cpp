@@ -6,7 +6,6 @@ struct TarjanSCC {
     vector<int> disc, low, comp, st;
     vector<char> inSt;
     int timer, sccCnt;
-
     TarjanSCC(int n = 0) { init(n); }
     void init(int _n) {
         n = _n;
@@ -62,7 +61,6 @@ struct TarjanSCC {
         return cg;
     }
 };
-
 // ---------------- Bridges & Articulation Points (low-link) ----------------
 struct BridgesAP {
     int n;
@@ -72,7 +70,6 @@ struct BridgesAP {
     vector<char> visited, isArticulation;
     vector<pair<int,int>> bridges; // list of bridges (u,v) where u is parent of v in DFS tree
     int timer;
-
     BridgesAP(int n = 0) { init(n); }
     void init(int _n) {
         n = _n;

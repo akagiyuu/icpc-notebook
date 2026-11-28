@@ -1,6 +1,5 @@
 const int MOD = 998244353;
 const int ROOT = 3; // Primitive root
-
 void fft(vector<int> &a, bool invert) {
     int n = a.size();
     assert((n & (n - 1)) == 0);

@@ -9,7 +9,6 @@
  * Time: O(log(N))
  */
 #pragma once
-
 struct RollbackUF {
   vi e;
   vector<pii> st;

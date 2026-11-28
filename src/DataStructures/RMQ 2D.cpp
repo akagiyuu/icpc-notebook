@@ -19,8 +19,6 @@ void preprocess() {
         }
     }
 }
-
-
 int get_rmq_2d(int x, int y, int a, int b) {
     int k = __lg(a - x + 1);
     int l = __lg(b - y + 1);

@@ -3,24 +3,17 @@
  * This implementation was extended to maintain (online) the
  * number of different substrings. This is equivalent to compute
  * the number of paths from the initial state to all the other
- * states.
- *
- * The overall complexity is O(n)
- * can be tested here:
- * https://www.urionlinejudge.com.br/judge/en/problems/view/1530
+ * states.O(n)
  * */
-
 struct state {
     int len, link;
     long long num_paths;
     map<int, int> next;
 };
-
 const int MN = 200011;
 state sa[MN << 1];
 int sz, last;
 long long tot_paths;
-
 void sa_init() {
     sz = 1;
     last = 0;
@@ -30,7 +23,6 @@ void sa_init() {
     sa[0].num_paths = 1;
     tot_paths = 0;
 }
-
 void sa_extend(int c) {
     int cur = sz++;
     sa[cur].len = sa[last].len + 1;
@@ -42,7 +34,6 @@ void sa_extend(int c) {
         sa[cur].num_paths += sa[p].num_paths;
         tot_paths += sa[p].num_paths;
     }
-
     if (p == -1) {
         sa[cur].link = 0;
     } else {

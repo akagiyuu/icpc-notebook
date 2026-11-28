@@ -1,24 +1,18 @@
 // both tries can be tested with the problem: http://codeforces.com/problemset/problem/916/D
-
 // Persistent binary trie (BST for integers)
 const int MD = 31;
-
 struct node_bin {
   node_bin* child[2];
   int val;
-
   node_bin() : val(0) { child[0] = child[1] = NULL; }
 };
-
 typedef node_bin* pnode_bin;
-
 pnode_bin copy_node(pnode_bin cur) {
   pnode_bin ans = new node_bin();
   if (cur)
     *ans = *cur;
   return ans;
 }
-
 pnode_bin modify(pnode_bin cur, int key, int inc, int id = MD) {
   pnode_bin ans = copy_node(cur);
   ans->val += inc;
@@ -28,14 +22,12 @@ pnode_bin modify(pnode_bin cur, int key, int inc, int id = MD) {
   }
   return ans;
 }
-
 int sum_smaller(pnode_bin cur, int key, int id = MD) {
   if (cur == NULL)
     return 0;
   if (id < 0)
     return 0;  // strictly smaller
   // if (id == - 1) return cur->val;  // smaller or equal
-
   int ans = 0;
   int to = (key >> id) & 1;
   if (to) {
@@ -47,7 +39,6 @@ int sum_smaller(pnode_bin cur, int key, int id = MD) {
   }
   return ans;
 }
-
 // Persistent trie for strings.
 const int MAX_CHILD = 26;
 struct node {
@@ -59,16 +50,13 @@ struct node {
     }
   }
 };
-
 typedef node* pnode;
-
 pnode copy_node(pnode cur) {
   pnode ans = new node();
   if (cur)
     *ans = *cur;
   return ans;
 }
-
 pnode set_val(pnode cur, string& key, int val, int id = 0) {
   pnode ans = copy_node(cur);
   if (id >= int(key.size())) {
@@ -79,7 +67,6 @@ pnode set_val(pnode cur, string& key, int val, int id = 0) {
   }
   return ans;
 }
-
 pnode get(pnode cur, string& key, int id = 0) {
   if (id >= int(key.size()) || !cur)
     return cur;

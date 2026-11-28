@@ -1,11 +1,9 @@
 int lo[N], mid[N], hi[N];
 vector<int> vec[N];
-
 // Reset
 void clear() {
   memset(bit, 0, sizeof(bit));
 }
-
 // Apply ith update/query
 void apply(int idx) {
   if (ql[idx] <= qr[idx])
@@ -16,7 +14,6 @@ void apply(int idx) {
     update(ql[idx], qa[idx]);
   }
 }
-
 // Check if the condition is satisfied
 bool check(int idx) {
   int req = reqd[idx];
@@ -29,7 +26,6 @@ bool check(int idx) {
     return 1;
   return 0;
 }
-
 void work() {
   for (int i = 1; i <= q; i++)
     vec[i].clear();
@@ -48,7 +44,6 @@ void work() {
     }
   }
 }
-
 void parallel_binary() {
   for (int i = 1; i <= n; i++)
     lo[i] = 1, hi[i] = q + 1;

@@ -1,7 +1,6 @@
 const double PI = acos(-1);
 const double EPS = 1e-8;
 const double INF = 1e18;
-
 typedef complex<double> P;
 typedef vector<P> G;
 struct L : public vector<P> {
@@ -13,7 +12,6 @@ struct C {
 	double r;
 	C(const P &p, double r) : p(p) , r(r) {}
 };
-
 namespace std {bool operator<(const P &a, const P &b) {
 	return real(a) != real(b) ? real(a) < real(b) : imag(a) < imag(b);
 }}
@@ -161,7 +159,6 @@ double angle(const P &a, const P &b) { // Goc dinh huong a -> b [0,2pi)
 	return (ret >= 0) ? ret : ret + 2 * PI;
 }
 double angle2(const P &a, const P &b) { return min(angle(a, b), angle(b, a)); }
-
 P rotate(P p, double ang) { return p * P(cos(ang), sin(ang)); }
 L rotate(L l, double ang) { return L(rotate(l[0], ang), rotate(l[1], ang)); }
 int intersectCL(const C &c, const L &l, vector<P> &res) {

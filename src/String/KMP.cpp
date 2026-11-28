@@ -1,14 +1,9 @@
 /**
- * Author: Johan Sannemo
- * Date: 2016-12-15
- * License: CC0
  * Description: pi[x] computes the length of the longest prefix of s that ends
  * at x, other than s[0...x] itself (abacaba -> 0010123). Can be used to find
- * all occurrences of a string. 
- * Time: O(n) Status:
+ * all occurrences of a string.
  */
 #pragma once
-
 vi pi(const string& s) {
   vi p(sz(s));
   rep(i, 1, sz(s)) {

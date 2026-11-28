@@ -1,9 +1,7 @@
 //It must satisfy two conditions:
-
 //A, B, C, D such that A <= B <= C <= D
 //COST(B, C) <= COST(A, D)
 //COST(A, C) + COST(B, D) <= COST(A, D) + COST(B, C)
-
 int KNUTH() {
     int N;
     ... // read N and input
@@ -15,7 +13,6 @@ int KNUTH() {
         opt[i][i] = i;
         ... // Initialize dp[i][i] according to the problem
     }
-
     for (int i = N-2; i >= 0; i--) {
         for (int j = i+1; j < N; j++) {
             int mn = INT_MAX;

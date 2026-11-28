@@ -1,10 +1,9 @@
 int n;
 vector<vector<int>> g;
-vector<int> val;    
+vector<int> val;
 vector<int> sz, heavy, st;
 vector<int> in, out, ver;
 int timer = 0;
-
 void dfs_sz(int u, int p){
     sz[u] = 1; heavy[u] = -1;
     in[u] = timer; ver[timer++] = u;
@@ -18,7 +17,6 @@ void dfs_sz(int u, int p){
 unordered_map<int,int> cnt;
 vector<ll> freqCnt;
 int maxFreq = 0;
-
 void add_color(int color){
     int old = cnt[color];
     int now = ++cnt[color];
@@ -28,7 +26,6 @@ void add_color(int color){
     freqCnt[now]++;
     if(now > maxFreq) maxFreq = now;
 }
-
 void remove_color(int color){
     int now = --cnt[color];
     int old = now + 1;
@@ -64,7 +61,6 @@ void dfs(int u, int p, bool keep){
     }
     add_color(val[u]);
     ans[u] = freqCnt[maxFreq];
-
     if(!keep){
         for(int i = in[u]; i <= out[u]; ++i){
             int node = ver[i];

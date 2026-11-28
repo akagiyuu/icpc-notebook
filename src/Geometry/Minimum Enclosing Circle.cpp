@@ -12,7 +12,6 @@ C circle3(const P &a, const P &b, const P &c) {
 	return C(o, abs(o - a));
 }
 bool in_circle(const C &c, const P &p) { return c.r >= 0 && abs(p - c.p) <= c.r + EPS; }
-
 C welzl(vector<P> &pts, vector<P> &R, int n) {
 	if (n == 0 || R.size() == 3) {
 		if (R.empty()) return C(P(0, 0), -1);

@@ -1,6 +1,5 @@
 #define MAX 1048576
 const int OR = 0; const int AND = 1; const int XOR = 2;
-
 long long P1[MAX], P2[MAX];
 void walsh_transform(long long *ar, int n, int conv_type) {
 	if (!n) return;

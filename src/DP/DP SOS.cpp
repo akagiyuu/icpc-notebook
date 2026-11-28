@@ -8,7 +8,6 @@
 //     sos_sup(a, 0); sos_sup(b, 0); f[i] = a[i]*b[i]; sos_sup(f, 1);
 const int N = 20;
 long long f[1 << N];
-
 // Subset sum: f[mask] = sum(a[sub]) where (sub & mask) == sub
 void sos_sub(long long f[], bool inv = 0) {
     for (int i = 0; i < N; ++i)

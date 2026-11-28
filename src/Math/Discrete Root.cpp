@@ -15,20 +15,15 @@ int generator(int p) {
 }
 vector<int> discrete_root(int n, int k, int a) {
 	if (a == 0) return 0;
-
 	int g = generator(n);
 	if (g == -1) return {};
-
 	int base = powmod(g, k, n);
 	int log = discrete_log(base, a, n);
 	if (log == -1) return {};
-
 	int phi = n - 1;
 	int delta = phi / gcd(k, phi);
-
 	vector<int> ans;
 	for (long long cur_y = log % delta; cur_y < phi; cur_y += delta)
 		ans.push_back(powmod(g, cur_y, n));
-
 	return ans;
 }

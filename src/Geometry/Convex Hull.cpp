@@ -1,14 +1,12 @@
 G convex_hull(G ps) {
 	if (ps.size() <= 1) return ps;
 	sort(ps.begin(), ps.end());
-
 	G a;
 	for (auto &p : ps) {
 		if (a.empty() || abs(a.back() - p) > EPS)
 			a.push_back(p);
 	}
 	if (a.size() <= 1) return a;
-
 	G lower, upper;
 	for (auto &p : a) {
 		while (lower.size() >= 2) {
@@ -33,12 +31,10 @@ G convex_hull(G ps) {
 		}
 		upper.push_back(p);
 	}
-
 	lower.pop_back();
 	upper.pop_back();
 	G res = lower;
 	res.insert(res.end(), upper.begin(), upper.end());
-
 	if (res.empty()) return a;
 	return res;
 }

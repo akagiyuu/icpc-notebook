@@ -53,8 +53,6 @@ struct SegTree {
         int m = (l + r) >> 1;
         return query(p<<1, l, m, ql, qr) + query(p<<1|1, m+1, r, ql, qr);
     }
-
-    // wrappers (1-indexed positions)
     void range_add(int l, int r, ll val) {
         if (l > r) return;
         update(1, 1, n, l, r, val);
@@ -64,17 +62,14 @@ struct SegTree {
         return query(1, 1, n, l, r);
     }
 };
-
 struct HLD {
     int n;
     vector<vector<int>> adj;
     vector<int> parent, depth, heavy, head, pos, sz;
     int cur_pos;
     SegTree seg;
-
     HLD() : n(0), cur_pos(1) {}
     HLD(int _n) { init(_n); }
-
     void init(int _n) {
         n = _n;
         adj.assign(n+1, {});
@@ -90,7 +85,6 @@ struct HLD {
         adj[u].push_back(v);
         adj[v].push_back(u);
     }
-
     // 1) DFS to compute sizes and heavy child
     int dfs(int u, int p) {
         parent[u] = p;
@@ -107,7 +101,6 @@ struct HLD {
         }
         return sz[u];
     }
-
     // 2) Decompose: assign head and pos
     void decompose(int u, int h) {
         head[u] = h;
@@ -117,7 +110,6 @@ struct HLD {
             decompose(v, v);
         }
     }
-
     // Public build call
     void build(int root = 1) {
         depth[root] = 0;
@@ -125,7 +117,6 @@ struct HLD {
         cur_pos = 1;
         decompose(root, root);
     }
-
     // LCA via HLD
     int lca(int a, int b) const {
         while (head[a] != head[b]) {
@@ -134,14 +125,12 @@ struct HLD {
         }
         return (depth[a] < depth[b]) ? a : b;
     }
-
     // Build segment tree from node values (1-indexed vector of size n+1)
     void buildSeg(const vector<ll> &nodeValues) {
         vector<ll> base(n+1, 0);
         for (int u = 1; u <= n; ++u) base[pos[u]] = nodeValues[u];
         seg.build(base);
     }
-    
     void buildSegFromEdges(const vector<tuple<int,int,ll>> &edges) {
         vector<ll> base(n+1, 0);
         for (auto &e : edges) {
@@ -155,7 +144,6 @@ struct HLD {
         }
         seg.build(base);
     }
-
     void path_update(int u, int v, ll val, bool isEdge = false) {
         while (head[u] != head[v]) {
             if (depth[head[u]] < depth[head[v]]) swap(u, v);
@@ -170,7 +158,6 @@ struct HLD {
         if (isEdge) L = pos[v] + 1; // exclude LCA node
         if (L <= R) seg.range_add(L, R, val);
     }
-
     ll path_query(int u, int v, bool isEdge = false) {
         ll res = 0;
         while (head[u] != head[v]) {
@@ -185,17 +172,14 @@ struct HLD {
         if (L <= R) res += seg.range_sum(L, R);
         return res;
     }
-
     void subtree_update(int u, ll val) {
         seg.range_add(pos[u], pos[u] + sz[u] - 1, val);
     }
     ll subtree_query(int u) {
         return seg.range_sum(pos[u], pos[u] + sz[u] - 1);
     }
-
     void point_add(int u, ll val) { seg.range_add(pos[u], pos[u], val); }
     ll point_query(int u) { return seg.range_sum(pos[u], pos[u]); }
-
     void edge_add(int u, int v, ll val) {
         if (parent[u] == v) seg.range_add(pos[u], pos[u], val);
         else if (parent[v] == u) seg.range_add(pos[v], pos[v], val);
@@ -203,7 +187,5 @@ struct HLD {
             path_update(u, v, val, true);
         }
     }
-
     ll edge_query(int u, int v) { return path_query(u, v, true); }
 };
-

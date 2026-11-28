@@ -4,22 +4,18 @@
 // MaxFlow flow(n)
 // For each edge: flow.addEdge(u, v, c)
 // result = flow.getFlow(s, t)
-
 struct Edge {
     int u, v, c, f;
     int next;
 };
-
 struct MaxFlow {
     int n, s, t;
     vector< Edge > edges;
     vector<int> head, current, h, avail;
     vector<long long> excess;
-
     MaxFlow(int n) : n(n), head(n, -1), current(n, -1), h(n), avail(n), excess(n) {
         edges.clear();
     }
-
     int addEdge(int u, int v, int c, bool bi = false) {
         Edge xuoi = {u, v, c, 0, head[u]};
         head[u] = edges.size(); edges.push_back(xuoi);
@@ -27,23 +23,18 @@ struct MaxFlow {
         head[v] = edges.size(); edges.push_back(nguoc);
         return v == u ? head[u] - 1 : head[u];
     }
-
     long long getFlow(int _s, int _t) {
         s = _s; t = _t;
         init();
-
         int now = 0;
         queue<int> qu[2];
         REP(x,n)
             if (x != s && x != t && excess[x] > 0)
                 qu[now].push(x);
-        
         globalLabeling();
-
         int cnt = 0;
         while (!qu[now].empty()) {
             while (!qu[1-now].empty()) qu[1-now].pop();
-
             while (!qu[now].empty()) {
                 int x = qu[now].front(); qu[now].pop();
                 while (current[x] >= 0) {
@@ -56,7 +47,6 @@ struct MaxFlow {
                     }
                     current[x] = edges[current[x]].next;
                 }
-                
                 if (excess[x] > 0) {
                     lift(x);
                     current[x] = head[x];
@@ -72,11 +62,9 @@ struct MaxFlow {
         }
         return excess[t];
     }
-
 private:
     void init() {
         REP(i,n) current[i] = head[i];
-
         int p = head[s];
         while (p >= 0) {
             edges[p].f = edges[p].c;
@@ -88,14 +76,12 @@ private:
         for(int v = 0; v < n; ++v) h[v] = 1;
         h[s] = n; h[t] = 0;
     }
-
     void push(int i) {
         long long delta = min(excess[edges[i].u], (long long) edges[i].c - edges[i].f);
         edges[i].f += delta; edges[i^1].f -= delta;
         excess[edges[i].u] -= delta;
         excess[edges[i].v] += delta;
     }
-
     void lift(int u) {
         int minH = 2 * n;
         int p = head[u];
@@ -106,12 +92,10 @@ private:
         }
         h[u] = minH + 1;
     }
-
     void globalLabeling() {
         REP(i,n) avail[i] = 1, h[i] = 0;
         h[s] = n; h[t] = 0;
         queue<int> q; q.push(t); avail[t] = false;
-
         while (!q.empty()) {
             int x = q.front(); q.pop();
             int p = head[x];
