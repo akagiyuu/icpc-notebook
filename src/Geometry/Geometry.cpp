@@ -119,14 +119,29 @@ bool convex_contain(const G &g, const P &p) {
 		return intersectSP(L(g[0], g[lo]), p) || intersectSP(L(g[0], g[hi]), p);
 	return cross(g[hi] - g[lo], p - g[lo]) >= -EPS;
 }
-bool intersectGG(const G &g1, const G &g2) {
-	if (g1.empty() || g2.empty()) return 0;
-	if (convex_contain(g1, g2[0]) || convex_contain(g2, g1[0])) return 1;
-	for (int i = 0; i < g1.size(); i++)
-		for (int j = 0; j < g2.size(); j++)
-			if (intersectSS(L(g1[i], nxt(g1, i)), L(g2[j], nxt(g2, j))))
-				return 1;
-	return 0;
+bool separated(const G &a, const G &b) {
+	int n = a.size(), m = b.size(), j = 0, steps = 0;
+	P e = a[1] - a[0], normal = e * P(0, -1);
+	for (int k = 1; k < m; ++k) if (dot(b[k], normal) < dot(b[j], normal)) j = k;
+	for (int i = 0; i < n; ++i) {
+		e = a[(i + 1) % n] - a[i]; normal = e * P(0, -1);
+		while (steps < m && dot(b[(j + 1) % m] - b[0], normal) < dot(b[j] - b[0], normal)) j = (j + 1) % m, ++steps;
+		if (dot(b[j] - a[i], normal) > EPS) return true;
+	}
+	return false;
+}
+bool intersectGG(const G &a, const G &b) {
+	if (a.empty() || b.empty()) return false;
+	if (a.size() == 1) return convex_contain(b, a[0]);
+	if (b.size() == 1) return convex_contain(a, b[0]);
+	if (a.size() == 2 || b.size() == 2) {
+		const G &s = a.size() == 2 ? a : b, &g = a.size() == 2 ? b : a;
+		if (g.size() == 2) return intersectSS(L(s[0], s[1]), L(g[0], g[1]));
+		if (convex_contain(g, s[0]) || convex_contain(g, s[1])) return true;
+		for (int i = 0; i < g.size(); ++i) if (intersectSS(L(s[0], s[1]), L(g[i], nxt(g, i)))) return true;
+		return false;
+	}
+	return !separated(a, b) && !separated(b, a);
 }
 L bisector(const P &a, const P &b) {
 	P A = (a + b) * P(0.5, 0);

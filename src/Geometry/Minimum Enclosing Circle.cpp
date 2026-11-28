@@ -26,14 +26,13 @@ C welzl(vector<P> &pts, vector<P> &R, int n) {
 	C D = welzl(pts, R, n - 1);
 	if (D.r >= 0 && in_circle(D, p)) return D;
 	R.push_back(p);
-	C D2 = welzl(pts, R, n - 1);
+	D = welzl(pts, R, n - 1);
 	R.pop_back();
-	return D2;
+	return D;
 }
 C minimum_enclosing_circle(G pts) {
-	random_device rd;
-	mt19937 g(rd());
-	shuffle(pts.begin(), pts.end(), g);
+	// init rng
+	shuffle(pts.begin(), pts.end(), rng);
 	vector<P> R;
 	C ans = welzl(pts, R, pts.size());
 	if (ans.r < 0) return C(P(0, 0), 0);

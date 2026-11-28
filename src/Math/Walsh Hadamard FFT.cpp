@@ -1,5 +1,6 @@
 const int OR = 0, AND = 1, XOR = 2;
 void walsh(long long *a, int n, int tp, bool inv = false) {
+	assert(n > 0 && (n & (n - 1)) == 0);
 	for (int len = 1; len < n; len <<= 1)
 		for (int i = 0; i < n; i += len << 1)
 			for (int j = 0; j < len; ++j) {
