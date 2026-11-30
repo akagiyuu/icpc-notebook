@@ -36,7 +36,7 @@ jobs:
       - name: Verify src and build 25-page notebook PDF
         run: |
           python .github/scripts/check_src.py
-          python .github/scripts/build_notebook.py ./src -a "FPTU-SRO" -i "SRO" -o notebook.pdf --max-pages 25 --watermark-image "Logo Đại học FPT.png"
+          python .github/scripts/build_notebook.py ./src -a "FPTU-SRO" -i "SRO" -o notebook.pdf --max-pages 25 --watermark-image "Logo Đại học FPT.png" --watermark-image "logo_clb (1).pdf"
 
       - id: tag_version
         uses: mathieudutour/github-tag-action@v6.2

@@ -111,26 +111,32 @@ def main() -> int:
     parser.add_argument("-c", "--columns", type=int, default=4)
     parser.add_argument("-p", "--paper", default="a4paper")
     parser.add_argument("--max-pages", type=int, default=25)
-    parser.add_argument("--watermark-image", default=None)
-    parser.add_argument("--watermark-width", default="7cm")
+    parser.add_argument("--watermark-image", action="append", default=[])
+    parser.add_argument("--watermark-height", default="2.4cm")
     parser.add_argument("--watermark-opacity", default="0.10")
     args = parser.parse_args()
 
     watermark_block = ""
-    src_logo = None
+    logo_copies = []
     if args.watermark_image:
-        src_logo = os.path.abspath(args.watermark_image)
-        if not os.path.exists(src_logo):
-            print(f"ERROR: Watermark image not found: {src_logo}", file=sys.stderr)
-            return 1
-        ext = os.path.splitext(src_logo)[1] or ".png"
-        logo_name = f"watermark_logo{ext}"
+        gfx_parts = []
+        for idx, img_arg in enumerate(args.watermark_image):
+            src_logo = os.path.abspath(img_arg)
+            if not os.path.exists(src_logo):
+                print(f"ERROR: Watermark image not found: {src_logo}", file=sys.stderr)
+                return 1
+            ext = os.path.splitext(src_logo)[1] or ".png"
+            logo_name = f"watermark_logo_{idx}{ext}"
+            logo_copies.append((src_logo, logo_name))
+            gfx_parts.append(
+                f"\\raisebox{{-0.5\\height}}{{\\includegraphics[height={args.watermark_height}]{{{logo_name}}}}}"
+            )
+        joined_gfx = "\\hspace{0.8cm}".join(gfx_parts)
         watermark_block = (
             "\\usepackage{eso-pic,tikz}\n"
             "\\AddToShipoutPictureBG{%\n"
             "  \\begin{tikzpicture}[remember picture,overlay]\n"
-            f"    \\node[opacity={args.watermark_opacity}] at (current page.center)\n"
-            f"      {{\\includegraphics[width={args.watermark_width}]{{{logo_name}}}}};\n"
+            f"    \\node[opacity={args.watermark_opacity}] at (current page.center) {{{joined_gfx}}};\n"
             "  \\end{tikzpicture}%\n"
             "}\n"
         )
@@ -155,7 +161,7 @@ def main() -> int:
     doc = hdr + walk(os.path.abspath(args.src), 0) + "\\end{multicols}\n\\end{document}\n"
 
     with tempfile.TemporaryDirectory() as tmpdir:
-        if src_logo:
+        for src_logo, logo_name in logo_copies:
             shutil.copy2(src_logo, os.path.join(tmpdir, logo_name))
         tex_path = os.path.join(tmpdir, "_notebook.tex")
         with open(tex_path, "w", encoding="utf-8") as fp:
