@@ -29,13 +29,14 @@ jobs:
             texlive-latex-recommended \
             texlive-latex-extra \
             texlive-fonts-recommended \
+            texlive-pictures \
             poppler-utils \
             g++
 
       - name: Verify src and build 25-page notebook PDF
         run: |
           python .github/scripts/check_src.py
-          python .github/scripts/build_notebook.py ./src -a "FPTU-SRO" -i "SRO" -o notebook.pdf --max-pages 25
+          python .github/scripts/build_notebook.py ./src -a "FPTU-SRO" -i "SRO" -o notebook.pdf --max-pages 25 --watermark-image "Logo Đại học FPT.png"
 
       - id: tag_version
         uses: mathieudutour/github-tag-action@v6.2

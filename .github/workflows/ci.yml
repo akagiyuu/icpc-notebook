@@ -26,6 +26,7 @@ jobs:
             texlive-latex-recommended \
             texlive-latex-extra \
             texlive-fonts-recommended \
+            texlive-pictures \
             poppler-utils \
             g++
 
@@ -33,7 +34,7 @@ jobs:
         run: python .github/scripts/check_src.py
 
       - name: Build notebook PDF and verify <= 25 pages
-        run: python .github/scripts/build_notebook.py ./src -a "FPTU-SRO" -i "SRO" -o notebook.pdf --max-pages 25
+        run: python .github/scripts/build_notebook.py ./src -a "FPTU-SRO" -i "SRO" -o notebook.pdf --max-pages 25 --watermark-image "Logo Đại học FPT.png"
 
       - name: Upload notebook.pdf artifact
         uses: actions/upload-artifact@v4

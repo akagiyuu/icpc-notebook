@@ -111,7 +111,29 @@ def main() -> int:
     parser.add_argument("-c", "--columns", type=int, default=4)
     parser.add_argument("-p", "--paper", default="a4paper")
     parser.add_argument("--max-pages", type=int, default=25)
+    parser.add_argument("--watermark-image", default=None)
+    parser.add_argument("--watermark-width", default="7cm")
+    parser.add_argument("--watermark-opacity", default="0.10")
     args = parser.parse_args()
+
+    watermark_block = ""
+    src_logo = None
+    if args.watermark_image:
+        src_logo = os.path.abspath(args.watermark_image)
+        if not os.path.exists(src_logo):
+            print(f"ERROR: Watermark image not found: {src_logo}", file=sys.stderr)
+            return 1
+        ext = os.path.splitext(src_logo)[1] or ".png"
+        logo_name = f"watermark_logo{ext}"
+        watermark_block = (
+            "\\usepackage{eso-pic,tikz}\n"
+            "\\AddToShipoutPictureBG{%\n"
+            "  \\begin{tikzpicture}[remember picture,overlay]\n"
+            f"    \\node[opacity={args.watermark_opacity}] at (current page.center)\n"
+            f"      {{\\includegraphics[width={args.watermark_width}]{{{logo_name}}}}};\n"
+            "  \\end{tikzpicture}%\n"
+            "}\n"
+        )
 
     hdr = (
         HEADER_TEMPLATE.replace("${author}", args.author)
@@ -127,11 +149,14 @@ def main() -> int:
         .replace("${aboveskip}", "1.5mm")
         .replace("${belowskip}", "1.5mm")
         .replace("${codeStyle}", r"\small\ttfamily")
+        .replace("\\begin{document}", watermark_block + "\\begin{document}")
     )
 
     doc = hdr + walk(os.path.abspath(args.src), 0) + "\\end{multicols}\n\\end{document}\n"
 
     with tempfile.TemporaryDirectory() as tmpdir:
+        if src_logo:
+            shutil.copy2(src_logo, os.path.join(tmpdir, logo_name))
         tex_path = os.path.join(tmpdir, "_notebook.tex")
         with open(tex_path, "w", encoding="utf-8") as fp:
             fp.write(doc)
