@@ -1,18 +1,9 @@
 int normalize(int x, int m); // ensure x in [0..m)
-int inverse(int a, int m) {
-	a = normalize(a, m);
-	int x, y;
-	int g = ext_gcd(a, m, x, y);
-	if (g != 1) return -1;
-	return normalize(x, m);
-}
 void build_fact(int p); // build fact[0..N] % p
 int C_prime(int n, int k, int p) {
-	if (k < 0 || k > n) return 0;
 	return fact[n] * inverse(fact[n - k] * fact[k] % p, p) % p;
 }
 int C_lucas(int n, int k, int p) {
-	if (k < 0 || k > n) return 0;
 	build_fact(p);
 	int res = 1;
 	while (n || k) {
