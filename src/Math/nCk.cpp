@@ -16,7 +16,6 @@ int C_lucas(int n, int k, int p) {
 }
 int factorial_p_exp(int n, int p); // find e of p^e in factorization of n!
 int C_prime_pow(int n, int k, int p, int p_pow, int power_count) {
-	if (k < 0 || k > n) return 0;
 	int exp = factorial_p_exp(n, p) - factorial_p_exp(k, p) - factorial_p_exp(n - k, p);
 	if (exp >= power_count) return 0;
 	vector<int> f(p_pow + 1, 1);
@@ -40,9 +39,7 @@ int C_prime_pow(int n, int k, int p, int p_pow, int power_count) {
 	int res = gn * inverse(gnk * gk % p_pow, p_pow) % p_pow;
 	return res * powmod(p, exp, p_pow) % p_pow;
 }
-int C(int n, int k, int m)
-{
-	if (k < 0 || k > n) return 0;
+int C(int n, int k, int m) {
 	if (m == 1) return 0;
 	vector<int> rs, ms;
 	for (int p = 2; p * p <= m; p++) {
