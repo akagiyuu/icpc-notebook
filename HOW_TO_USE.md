@@ -7,7 +7,9 @@ Tài liệu này giúp **cả 3 thành viên trong team** nắm rõ toàn bộ *
 ## 0. Quy ước chung & Lệnh Build / Kiểm tra
 
 ### Macro chuẩn mặc định
-Một số template (chủ yếu KACTL / String / DSU) giả định file bài làm đã có sẵn các macro sau ở đầu:
+
+Một số template (String / DSU / Graph) giả định file bài làm đã có sẵn các macro sau ở đầu:
+
 ```cpp
 using ll = long long;
 using pii = pair<int, int>;
@@ -20,15 +22,19 @@ using vi = vector<int>;
 ```
 
 ### Quy tắc sửa file trong `src/` & Build PDF
+
 - **Không được có dòng trống** và **không được có dấu cách thừa cuối dòng** trong bất kỳ file nào thuộc `src/` (CI sẽ báo lỗi ngay).
 - Kiểm tra format & compile:
-  ```bash
-  python .github/scripts/check_src.py
-  ```
+
+```bash
+python .github/scripts/check_src.py
+```
+
 - Build file `notebook.pdf` (giới hạn cứng `--max-pages 25`):
-  ```bash
-  python .github/scripts/build_notebook.py ./src -a "FPTU-SRO" -i "SRO" -o notebook.pdf --max-pages 25 --watermark-image "Logo Đại học FPT.png" --watermark-image "logo_clb (1).pdf"
-  ```
+
+```bash
+python .github/scripts/build_notebook.py ./src -a "FPTU-SRO" -i "SRO" -o notebook.pdf --max-pages 25 --watermark-image "Logo Đại học FPT.png" --watermark-image "logo_clb (1).pdf"
+```
 
 ---
 
@@ -42,7 +48,7 @@ using vi = vector<int>;
 | Tìm phần tử thứ $k$ trên đoạn `[l, r]` tĩnh | `DataStructures/PersistentSeg.cpp` hoặc `WaveletTree.cpp` |
 | Tìm vị trí đầu tiên thỏa `a[i] >= x` trên SegTree có range add | `DataStructures/LazySegWalk.cpp` |
 | Cập nhật `a[i] = min(a[i], x)` / `max(a[i], x)` + tính tổng đoạn | `DataStructures/SegTreeBeats.cpp` |
-| Tối ưu DP dạng `a*x + b` (CHT) | Đơn điệu: `hull optimization.cpp` \| Động: `line container.cpp` \| Đoạn thẳng: `LiChaoTree.cpp` |
+| Tối ưu DP dạng `a*x + b` (CHT) | Đơn điệu: `hull optimization.cpp`; Động: `line container.cpp`; Đoạn thẳng: `LiChaoTree.cpp` |
 | Chặt/nối/đảo đoạn mảng động | `DataStructures/Treap.cpp` |
 | Thêm/xóa cạnh cây động + truy vấn đường đi | `DataStructures/LinkCutTree.cpp` |
 | Diện tích hợp hình chữ nhật / Sweep Line đếm phủ đoạn | `DataStructures/RectUnion.cpp` |
@@ -50,7 +56,7 @@ using vi = vector<int>;
 | Tập con XOR max / thứ $k$ / kiểm tra tạo được `x` | `DataStructures/XorBasis.cpp` |
 | Tối ưu DP chọn đúng $k$ đoạn (lồi/lõm) | `DP/AliensTrick.cpp` |
 | DP phân hoạch $O(KN^2) \to O(KN \log N)$ / DP đoạn $O(N^3) \to O(N^2)$ | `DP/DivideAndConquer.cpp` / `DP/Knuth Opt.cpp` |
-| DP hàm lồi từng khúc (`|x - a|`, `x_{i-1} <= x_i`, `|x_i - x_{i-1}| <= D`) | `DP/SlopeTrick.cpp` |
+| DP hàm lồi từng khúc ($\lvert x - a \rvert$, $x_{i-1} \le x_i$, $\lvert x_i - x_{i-1} \rvert \le D$) | `DP/SlopeTrick.cpp` |
 | Thành phần liên thông mạnh (SCC) / Đồ thị DAG nén | `Graph/AllAboutTarjan.cpp` |
 | Cầu, Đỉnh khớp, Cây cầu (Bridge Tree), Block-Cut Tree | `Graph/Biconnected.cpp` |
 | Thêm & xóa cạnh đồ thị vô hướng (offline) | `Graph/delete on dsu.cpp` + `DataStructures/dsu with undo.cpp` |
@@ -87,7 +93,7 @@ using vi = vector<int>;
 | :--- | :--- | :--- |
 | **`BIT2D.cpp`** | Fenwick Tree 2D nén tọa độ offline (**1-indexed** `[1..n]`), truy vấn `max` tiền tố 2D `(x, y)` trong $O(\log^2 N)$. | 3 bước: (1) gọi `fakeupdate(x, y)` cho mọi thao tác update; (2) gọi `init(def_val)` (truyền `-INF` nếu có số âm); (3) gọi `update(x, y, val)` / `get(x, y)`. Đổi `max` thành `+=` nếu cần tính tổng. |
 | **`dsu with undo.cpp`** | DSU hỗ trợ hoàn tác (`RollbackUF`, **0-indexed**, $O(\log N)$ mỗi thao tác — không dùng path compression). | `int t = uf.time(); uf.join(u, v); ... uf.rollback(t);`. Là thành phần bắt buộc của `Graph/delete on dsu.cpp`. |
-| **`FenwickAndRMQ.cpp`** | Gộp 2 CTDL cơ bản hay dùng nhất: **1D BIT** (**1-indexed**) kèm `lower_bound(k)` $O(\log N)$ (tìm vị trí nhỏ nhất có tổng tiền tố $\ge k$, cần giá trị không âm) và **1D Sparse Table** (**0-indexed**, `query(l, r)` min trong $O(1)$). | `BIT b(n); b.add(i, v); b.lower_bound(k);` \| `SparseTable<int> st(a); st.query(l, r);`. |
+| **`FenwickAndRMQ.cpp`** | Gộp 2 CTDL cơ bản hay dùng nhất: **1D BIT** (**1-indexed**) kèm `lower_bound(k)` $O(\log N)$ (tìm vị trí nhỏ nhất có tổng tiền tố $\ge k$, cần giá trị không âm) và **1D Sparse Table** (**0-indexed**, `query(l, r)` min trong $O(1)$). | `BIT b(n); b.add(i, v); b.lower_bound(k);` và `SparseTable<int> st(a); st.query(l, r);`. |
 | **`hull optimization.cpp`** | Monotonic CHT (`MinHull`) $O(N)$ khi thêm đường `a*x + b` có **hệ số góc `a` giảm dần** và truy vấn **`x` tăng dần**. Dùng `__int128` tránh tràn số, xử lý được đường song song. | `MinHull<ll> h; h.addLine(a, b); h.query(x);`. Muốn **MaxHull** (khi `a` tăng dần, `x` tăng dần): gọi `addLine(-a, -b)` và lấy `-query(x)`. |
 | **`kdTree.cpp`** | KD-Tree 2D build $O(N \log N)$ bằng `nth_element`, tìm điểm gần nhất theo khoảng cách Euclid bình phương trong $O(\log N)$ trung bình. | `KDTree kd(pts);` (mỗi điểm `{x, y, id}`). Gọi `kd.nearest(q, skip_id)` — truyền `skip_id = id` để bỏ qua chính nó (an toàn cả khi có điểm trùng tọa độ). |
 | **`LazySegWalk.cpp`** | Lazy Segment Tree (**1-indexed** `[1..n]`) hỗ trợ cộng đoạn `add(l, r, v)`, hỏi max `qmax(l, r)`, và **walk trên cây** `find_first(l, r, x)` tìm chỉ số nhỏ nhất $i \in [l, r]$ có $a[i] \ge x$ trong $O(\log N)$. | `LazySegWalk st; st.build(a);` (`a` 1-indexed size `n+1`). Trả `-1` nếu không có. |
@@ -118,13 +124,14 @@ using vi = vector<int>;
 | **`DP Digit.cpp`** | Mẫu Quy hoạch động chữ số đếm số nguyên trong `[1, R]` thỏa điều kiện (ví dụ mẫu: tổng chữ số chia hết cho 3). | Gọi `solve_digit(R) - solve_digit(L - 1)`. Mẹo nhiều test: chỉ memoize khi `!tight` để không cần `memset` lại mỗi test. |
 | **`DP SOS.cpp`** | Sum over Subsets DP ($O(n \cdot 2^n)$): tính tổng trên mọi tập con (`sos_sub`) hoặc tập cha (`sos_sup`), hỗ trợ nghịch đảo Mobius (`inv = true`), tích chập OR/AND, đếm cặp `(x & y) == 0`. | `sos_sub(f, n, false)` biến `f[m]` thành tổng các tập con của `m`; `inv = true` khôi phục lại. Kèm ghi chú vòng lặp duyệt submask $O(3^n)$. |
 | **`Knuth Opt.cpp`** | Tối ưu DP đoạn `dp[i][j] = min(dp[i][k] + dp[k+1][j]) + C(i, j)` từ $O(N^3)$ xuống $O(N^2)$ khi $C$ thỏa bất đẳng thức tứ giác (QI) và đơn điệu bao hàm. | `knuth_dp(n, base, C)` với `base[i] = dp[i][i]` và `C(l, r)` trên đoạn 0-indexed `[l, r]`. |
-| **`SlopeTrick.cpp`** | Duy trì hàm lồi từng khúc $f(x)$ bằng 2 heap (`L`, `R`): cộng `max(0, x-a)`, `max(0, a-x)`, `|x-a|`, lấy prefix min (`clear_right`), suffix min (`clear_left`), và tịnh tiến miền (`shift(dl, dr)`). | DP dãy không giảm $x_{i-1} \le x_i$: gọi `add_abs(a[i])` rồi `clear_right()`. DP ràng buộc $|x_i - x_{i-1}| \le D$: gọi `shift(-D, +D)`. Đáp án min nằm ở `st.min_f`. |
+| **`SlopeTrick.cpp`** | Duy trì hàm lồi từng khúc $f(x)$ bằng 2 heap (`L`, `R`): cộng `max(0, x-a)`, `max(0, a-x)`, $\lvert x - a \rvert$, lấy prefix min (`clear_right`), suffix min (`clear_left`), và tịnh tiến miền (`shift(dl, dr)`). | DP dãy không giảm $x_{i-1} \le x_i$: gọi `add_abs(a[i])` rồi `clear_right()`. DP ràng buộc $\lvert x_i - x_{i-1} \rvert \le D$: gọi `shift(-D, +D)`. Đáp án min nằm ở `st.min_f`. |
 
 ---
 
 ## 4. Geometry (9 files)
 
 > **Cảnh báo chung cho cả team về thư mục `Geometry/`** (hiện chưa được CI compile tự động — đồng đội phụ trách Hình học cần kiểm tra lại trước khi in):
+>
 > - `Geometry.cpp` dùng `typedef complex<double> P;` nhưng đang **thiếu định nghĩa** macro `nxt(g, i)` (`g[(i+1)%g.size()]`) và hàm `crosspoint(L, L)` (giao 2 đường thẳng).
 > - `Lines Intersect.cpp` và `Pick Theorem.cpp` đang dùng `.x, .y` (struct Point), không khớp với `complex<double>`.
 > - `Voronoi.cpp` có lỗi ngược dấu ở dòng 28 (`> 0` phải là `< 0`) và so sánh `== 0` trên số thực.
@@ -137,7 +144,7 @@ using vi = vector<int>;
 | **`Count Sub Convex.cpp`** | Ý tưởng DP $O(N^3)$ đếm số tập con điểm tạo thành đa giác lồi. | **Lưu ý:** File hiện là pseudocode dở dang (có `...` và `// TODO`), chỉ đọc để tham khảo ý tưởng sắp xếp theo góc quanh đỉnh cực tiểu `s`. |
 | **`Lines Intersect.cpp`** | Sweep line $O(N \log N)$ kiểm tra xem trong $N$ đoạn thẳng có tồn tại cặp đoạn cắt nhau hay không (trả về cặp chỉ số đầu tiên). | **Lưu ý:** Dùng struct điểm có `.x, .y` và cần tự cài thêm hàm `intersect(seg, seg)`. Cẩn thận nếu có đoạn thẳng đứng. |
 | **`Minimum Enclosing Circle.cpp`** | Thuật toán Welzl tìm đường tròn nhỏ nhất bao phủ $N$ điểm trong $O(N)$ kỳ vọng. | `C ans = minimum_enclosing_circle(pts);` (cần biến `rng`). Lưu ý cài đặt hiện dùng đệ quy sâu $N$, nếu $N \ge 10^5$ nên đổi sang 3 vòng `for` lặp để tránh stack overflow. |
-| **`Minkowski Sum.cpp`** | Tính tổng Minkowski $A \oplus B = \{a + b : a \in A, b \in B\}$ của 2 đa giác lồi trong $O(N + M)$. Dùng cho bài khoảng cách ngắn nhất giữa 2 đa giác lồi hoặc va chạm vật thể. | `G sum = minkowski_sum(A, B);` (tự gọi `convex_hull` bên trong). Khoảng cách giữa $A, B$ = khoảng cách từ gốc $(0,0)$ đến `minkowski_sum(A, -B)`. |
+| **`Minkowski Sum.cpp`** | Tính tổng Minkowski $A \oplus B = \lbrace a + b : a \in A, b \in B \rbrace$ của 2 đa giác lồi trong $O(N + M)$. Dùng cho bài khoảng cách ngắn nhất giữa 2 đa giác lồi hoặc va chạm vật thể. | `G sum = minkowski_sum(A, B);` (tự gọi `convex_hull` bên trong). Khoảng cách giữa $A, B$ = khoảng cách từ gốc $(0,0)$ đến `minkowski_sum(A, -B)`. |
 | **`Pick Theorem.cpp`** | Định lý Pick cho đa giác đơn có đỉnh tọa độ **nguyên**: $2A = 2I + B - 2$, tính số điểm nguyên trên biên (`on_border`) và bên trong (`on_interior`). | Cần truyền `vector` điểm tọa độ `long long` có `.x, .y` (không truyền `complex<double>`). |
 | **`Rotating Calipers (Triangle).cpp`** | Snippet ý tưởng 2 con trỏ xoay kẹp trên bao lồi với 2 pháp tuyến quay góc $\pi/6$ và $5\pi/6$ (dạng bài tam giác đều bao ngoài). | Chỉ là khung vòng lặp con trỏ (chưa tính đáp án cụ thể). |
 | **`Voronoi.cpp`** | Cắt đa giác lồi bằng nửa mặt phẳng (`convex_cut` $O(N)$) và dựng 1 ô Voronoi quanh điểm `v[s]` trong khung `g` bằng Half-Plane Intersection $O(N \log N)$. | Khi dùng `voronoi_cell` / HPI: nhớ sửa dòng 28 thành `< 0` và thay `== 0` dòng 27 thành `abs(...) <= EPS`, đồng thời định nghĩa `crosspoint` và `nxt`. |
@@ -186,7 +193,7 @@ using vi = vector<int>;
 | **`DSUonTree.cpp`** | DSU on Tree / Sack (**0-indexed**, $O(N \log N)$): trả lời truy vấn trên **mọi cây con** (đếm màu, tần suất lớn nhất...). | `DSUOnTree d(n); d.addEdge(u,v); d.run(0, add, del, ans);`. **Cấm kỵ:** Không dùng `unordered_map::clear()` trong `del` (sẽ thành $O(N^2)$ TLE); hãy dùng mảng `cnt[]` đã nén tọa độ. |
 | **`HLD.cpp`** | Heavy-Light Decomposition (**1-indexed** `[1..n]`) tích hợp sẵn Lazy Sum SegTree & LCA: cập nhật/hỏi tổng trên đường đi (đỉnh hoặc cạnh) và cây con trong $O(\log^2 N)$. | `HLD h(n); h.addEdge(u,v); h.build(1);`. Dùng `path_add(u,v,val,isEdge)` / `path_sum(u,v,isEdge)` (`isEdge = true` sẽ tự loại trừ đỉnh LCA). |
 | **`KruskalTree.cpp`** | **Kruskal Reconstruction Tree** (**0-indexed**, $O((N+M)\log N)$): biến tập đỉnh đi tới được từ `u` qua cạnh $\le W$ thành **1 đoạn liên tiếp `[tin[x], tout[x])`** các lá gốc `[0..n-1]`. | `KruskalTree kt(n); kt.build(edges);` (`edges` gồm `{w, u, v}`). Gọi `int x = kt.jump(u, W);` rồi truy vấn SegTree/PST trên `[kt.tin[x], kt.tout[x])`. Muốn duyệt cạnh $\ge W$ thì sort giảm dần và đổi `<=` thành `>=` trong `jump`. |
-| **`VirtualTree.cpp`** | Dựng **Cây ảo (Auxiliary Tree)** chỉ giữ lại tập đỉnh đặc biệt $S$ và các LCA của chúng (**0-indexed**, $O(|S|\log|S|)$). Dùng cho bài nhiều truy vấn tổng $\sum |S| \le 2\cdot 10^5$. | `VirtualTree t(n); t.addEdge(u,v); t.init(0); auto vs = t.build(S);`. Gốc cây ảo là `vs[0]`, danh sách con có hướng của đỉnh `u` nằm trong `t.vt[u]`. |
+| **`VirtualTree.cpp`** | Dựng **Cây ảo (Auxiliary Tree)** chỉ giữ lại tập đỉnh đặc biệt $S$ và các LCA của chúng (**0-indexed**, $O(\lvert S \rvert \log \lvert S \rvert)$). Dùng cho bài nhiều truy vấn tổng $\sum \lvert S \rvert \le 2\cdot 10^5$. | `VirtualTree t(n); t.addEdge(u,v); t.init(0); auto vs = t.build(S);`. Gốc cây ảo là `vs[0]`, danh sách con có hướng của đỉnh `u` nằm trong `t.vt[u]`. |
 
 ---
 
@@ -206,12 +213,13 @@ using vi = vector<int>;
 ## 7. Math (27 files)
 
 > **Cảnh báo chung cho cả team về thư mục `Math/`** (chưa compile qua CI):
+>
 > - Nhiều file (`CRT.cpp`, `Discrete Log.cpp`, `Fibonacci.cpp`, `Floor Sum.cpp`, `GCD.cpp`, `nCk.cpp`, `NTT.cpp`, `Poly.cpp`) đang viết bằng kiểu **`int` 32-bit** -> **chắc chắn tràn số** với modulo $10^9+7$ / $998244353$ nếu không ép kiểu `1LL *` / `long long` (hoặc `#define int long long`).
 > - Một số file (`Discrete Root.cpp`, `nCk.cpp`, `Poly.cpp`, `Pollard Rho.cpp`) còn thiếu định nghĩa hàm phụ (`powmod`, `inverse`, `mulmod`, `mul_truncate`...) — nhớ tự viết kèm khi sử dụng trong phòng thi.
 
 | File | Công dụng & Khi nào dùng | Cách dùng & Lưu ý quan trọng |
 | :--- | :--- | :--- |
-| **`Burnside Lemma.tex`** | Định lý Burnside đếm số cấu hình phân biệt dưới nhóm phép biến đổi đối xứng $G$ (xoay vòng cổ, lật lưới...). | Đáp án $= \frac{1}{|G|} \sum_{g \in G} |\text{Fix}(g)|$. |
+| **`Burnside Lemma.tex`** | Định lý Burnside đếm số cấu hình phân biệt dưới nhóm phép biến đổi đối xứng $G$ (xoay vòng cổ, lật lưới...). | Đáp án $= \frac{1}{\lvert G \rvert} \sum_{g \in G} \lvert \text{Fix}(g) \rvert$. |
 | **`CRT.cpp`** | Định lý số dư Trung Hoa (CRT) giải hệ $x \equiv r_i \pmod{m_i}$ kể cả khi $m_i$ không nguyên tố cùng nhau. | `auto [r, mod] = crt(rs, ms);` (trả `{-1, 0}` nếu vô nghiệm). **Phải đổi sang `long long` + `__int128`** để tránh tràn số. |
 | **`Discrete Log.cpp`** | Baby-Step Giant-Step (BSGS) tìm $x$ nhỏ nhất sao cho $a^x \equiv b \pmod m$ trong $O(\sqrt{m})$, yêu cầu $\gcd(a, m) = 1$. | `discrete_log(a, b, m)` (`-1` nếu vô nghiệm). **Phải thêm `1LL *`** ở các phép nhân `% m`. |
 | **`Discrete Root.cpp`** | Tìm căn nguyên thủy `generator(p)` và giải phương trình $x^k \equiv a \pmod n$ ($n$ nguyên tố) bằng BSGS. | **Cảnh báo:** Dòng 5 của `generator(p)` đang có `// TODO` phân tích thừa số `phi = p - 1` — bắt buộc phải tự viết vòng phân tích `phi` mới dùng được! |
@@ -225,10 +233,10 @@ using vi = vector<int>;
 | **`Generating Function.tex`** | Công thức liên hệ hàm sinh xác suất $P(x)$ với kỳ vọng $\mu = P'(1)/P(1)$ và phương sai $\sigma^2 = (\ln P)'(1) + (\ln P)''(1)$. | Rất tiện khi bài yêu cầu tính kỳ vọng/phương sai của phân phối tổ hợp. |
 | **`Gray code.cpp`** | Chuyển đổi hai chiều giữa số nhị phân $n$ và mã Gray (`g(n)` và `rev_g(g)` — 2 số liên tiếp khác nhau đúng 1 bit). | Dùng cho các bài Constructive trên bit/lưới/chu trình Hamilton siêu lập phương. |
 | **`Lagrange Interpolation.tex`** | Công thức nội suy đa thức Lagrange tổng quát và trường hợp điểm liên tiếp $0..n$ tính trong $O(n)$ bằng prefix/suffix product + giai thừa. | Dùng cho bài tính tổng lũy thừa $\sum i^k$ hoặc DP có nghiệm là đa thức bậc $d$. |
-| **`Mobius.cpp`** | Tính hàm Mobius $\mu(1..N)$ trong $O(N \log N)$ để làm công thức nghịch đảo Mobius $\sum_{d|n} \mu(d) = [n=1]$. | Nhớ khởi tạo mảng `mu[] = 0` trước. |
+| **`Mobius.cpp`** | Tính hàm Mobius $\mu(1..N)$ trong $O(N \log N)$ để làm công thức nghịch đảo Mobius $\sum_{d \mid n} \mu(d) = [n=1]$. | Nhớ khởi tạo mảng `mu[] = 0` trước. |
 | **`Multiplicative Function.cpp`** | Sàng tuyến tính $O(N)$ cho **hàm nhân tính bất kỳ** $f(ab) = f(a)f(b)$ ($\gcd(a,b)=1$). | Thay `f[i] = f_pk(i, 1)` và cài hàm `f_pk(p, k)` trả về $f(p^k)$. Nếu $N > 10^7$, dùng `1LL * i * pr[j] < N`. |
 | **`nCk Identity.tex`** | 4 đẳng thức tổ hợp cốt lõi: tổng đan dấu, Hockey-stick (2 dạng), và tích chập Vandermonde. | Rất hay dùng để hạ bậc vòng lặp $O(N^2) \to O(N)$ hoặc $O(1)$. |
-| **`nCk.cpp`** | Tính $\binom{n}{k} \bmod m$ với **modulo $m$ bất kỳ** (kể cả hợp số) bằng Lucas + Định lý Granville cho $p^e$ + CRT. | **Cảnh báo:** Cần tự cài thêm `build_fact`, `factorial_p_exp`, `inverse`, `powmod`, kiểm tra `k < 0 || k > n`, và dùng `long long` trong các phép nhân. |
+| **`nCk.cpp`** | Tính $\binom{n}{k} \bmod m$ với **modulo $m$ bất kỳ** (kể cả hợp số) bằng Lucas + Định lý Granville cho $p^e$ + CRT. | **Cảnh báo:** Cần tự cài thêm `build_fact`, `factorial_p_exp`, `inverse`, `powmod`, kiểm tra `k < 0` hoặc `k > n`, và dùng `long long` trong các phép nhân. |
 | **`NTT.cpp`** | Number Theoretic Transform mod `998244353` (`ROOT = 3`) nhân đa thức chính xác không sai số trong $O(N \log N)$. | **Phải thêm `1LL *`** ở các dòng nhân `% MOD` và định nghĩa `powmod`, `add`, `sub`, `inverse`. |
 | **`Online NTT.cpp`** | CDQ Divide & Conquer + NTT giải công thức truy hồi kiểu tích chập $f_i = c_i + \sum_{j=0}^{i-1} f_j r_{i-j}$ trong $O(N \log^2 N)$. | Gọi `cdq(0, n)` (nửa mở `[l, R)`). Chú ý kiểm tra `i - l < (int)prod.size()` nếu `multiply` có cắt số 0 cuối. |
 | **`Packed FFT.tex`** | Kỹ thuật đóng gói 2 đa thức thực $A, B$ vào 1 đa thức phức $C = A + iB$ để tính FFT của cả hai chỉ trong 1 lần gọi (giảm gần 2x thời gian). | Chỉ số $n - k$ hiểu theo modulo $n$ (với $k=0$ là $\overline{\hat{C}_0}$). |
@@ -236,7 +244,7 @@ using vi = vector<int>;
 | **`Poly.cpp`** | Các phép toán đa thức nâng cao mod $998244353$: nghịch đảo (`invert_poly`), logarit (`log_poly`), mũ (`exp_poly`), lũy thừa (`pow_poly`, `pow_dn`), chia lấy dư (`div_mod`). | **Cảnh báo:** Cần cài đủ 6 hàm tiện ích khai báo ở đầu (`mul_truncate`, `mul_xk`, `div_xk`, `mod_xk`, `derivative`, `integral`) và thêm `1LL *` trong `pow_dn`. `div_mod` hiện là $O(NM)$. |
 | **`Prime Counting.cpp`** | Thuật toán Lehmer đếm số lượng số nguyên tố $\pi(n)$ cho $n \le 10^{11}$ trong ~0.1–0.2s. | Gọi `gen()` 1 lần duy nhất rồi gọi `lehmer(n)`. **Cảnh báo RAM:** Mảng tĩnh chiếm **~195 MB** (nếu ML = 256MB hoặc 128MB, hãy giảm `N = 5e6`, `MAXP = 6`, `MAXM = 30030`). |
 | **`Stirling Approximation.cpp`** | Công thức xấp xỉ Stirling $n! \approx \sqrt{2\pi n}(n/e)^n$ (hữu ích khi ước lượng $\log(n!)$ hoặc số chữ số của $n!$). | Dùng `lgamma(n + 1)` trong C++ nếu cần $\ln(n!)$ chính xác tuyệt đối. |
-| **`Walsh Hadamard Characters.tex`** | Định nghĩa hàm đặc trưng $\chi_s(x) = (-1)^{\text{popcount}(s \& x)}$ của biến đổi Walsh-Hadamard (XOR). | Cơ sở lý thuyết cho bài đếm bitwise / biến đổi XOR trên vector. |
+| **`Walsh Hadamard Characters.tex`** | Định nghĩa hàm đặc trưng $\chi_s(x) = (-1)^{\operatorname{popcount}(s \text{ AND } x)}$ của biến đổi Walsh-Hadamard (XOR). | Cơ sở lý thuyết cho bài đếm bitwise / biến đổi XOR trên vector. |
 | **`Walsh Hadamard FFT.cpp`** | Fast Walsh-Hadamard Transform (FWHT) tính tích chập **OR**, **AND**, **XOR** của 2 mảng độ dài $2^k$ trong $O(N \log N)$. | `walsh_transform(a, n, XOR); walsh_transform(b, n, XOR);` -> nhân từng phần tử -> `inverse_walsh_transform(c, n, XOR)`. Nếu làm theo `% MOD`, thay `/ 2` ở dòng 10 bằng `* inv2 % MOD`. |
 
 ---
@@ -245,7 +253,7 @@ using vi = vector<int>;
 
 | File | Công dụng & Khi nào dùng | Cách dùng & Lưu ý quan trọng |
 | :--- | :--- | :--- |
-| **`Aho.cpp`** | Aho-Corasick Automaton: tìm kiếm **nhiều xâu mẫu** đồng thời trên văn bản trong $O(\sum |P_i| + |T|)$ hoặc làm DP trên Automaton tránh tập xâu cấm. | **Lưu ý cực quan trọng:** Dòng 2 mặc định `first = 'A'` (chữ HOA) — **nhớ đổi thành `'a'`** nếu đề cho chữ thường! `ac.find(word)` trả về mẫu dài nhất khớp tại mỗi vị trí; `ac.findAll(pat, word)` trả về mọi vị trí xuất hiện. |
+| **`Aho.cpp`** | Aho-Corasick Automaton: tìm kiếm **nhiều xâu mẫu** đồng thời trên văn bản trong $O(\sum \lvert P_i \rvert + \lvert T \rvert)$ hoặc làm DP trên Automaton tránh tập xâu cấm. | **Lưu ý cực quan trọng:** Dòng 2 mặc định `first = 'A'` (chữ HOA) — **nhớ đổi thành `'a'`** nếu đề cho chữ thường! `ac.find(word)` trả về mẫu dài nhất khớp tại mỗi vị trí; `ac.findAll(pat, word)` trả về mọi vị trí xuất hiện. |
 | **`Hashing.cpp`** | Double Rolling Hash với 2 modulo nguyên tố (`1e9+7`, `1e9+9`) và base sinh ngẫu nhiên (`mt19937_64`), trả mã hash 64-bit ghép cặp. | **0-indexed nửa mở `[l, r)`:** `PolyHash ph(s); uint64_t h = ph.get(l, r);` (hash của `s[l..r-1]`). |
 | **`KMP.cpp`** | Gồm 3 công cụ: hàm tiền tố KMP (`pi`), **KMP Automaton** (`kmp_automaton` an toàn trạng thái `0..n` kể cả sau khi khớp đủ mẫu, dùng cho DP trên xâu), tìm mọi vị trí khớp (`match`), và **Z-function** (`z_func`: `z[i] = LCP(s, s[i..])`). | `auto aut = kmp_automaton(pat);` (chữ thường `'a'..'z'`, chuyển trạng thái `st = aut[st][c - 'a']`). `auto z = z_func(s);`. |
 | **`Manacher.cpp`** | Tìm bán kính của mọi xâu con đối xứng (chẵn & lẻ) trong $O(N)$. | `auto p = manacher(s);` — kiểm tra nhanh `s[l..r]` có phải palindrome: `len = r - l + 1; (len & 1 ? p[1][(l+r)/2]*2+1 : p[0][(l+r+1)/2]*2) >= len`. |
