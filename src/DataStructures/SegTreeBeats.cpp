@@ -1,6 +1,5 @@
-// Segment Tree Beats (Ji Driver, 1-indexed [1, n]):
-// Ops: chmin(l,r,x), chmax(l,r,x), add(l,r,x), qsum(l,r), qmin(l,r), qmax(l,r).
-// Time: O((N+Q)log N) without add; O((N+Q)log^2 N) with add.
+// Segment Tree Beats (1-indexed [1..n]): O((N+Q)log N) w/o add, O((N+Q)log^2 N) w/ add.
+// Usage: SegTreeBeats st; st.build(a) (1-idx); st.chmin/chmax/add(l,r,x); st.qsum/qmin/qmax(l,r);
 struct SegTreeBeats {
     static constexpr long long INF = 4e18;
     int n;

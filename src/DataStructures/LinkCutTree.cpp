@@ -1,6 +1,6 @@
 // Link-Cut Tree (1-indexed): Dynamic trees in O(log N) amortized.
-// Ops: link(u,v)/cut(u,v) modify edges, makeRoot(u) reroots, connected(u,v),
-//      setVal(u,v) updates node val, queryPath(u,v) returns {path_sum, path_max}.
+// Usage: LinkCutTree lct(n); lct.setVal(u, x); lct.link(u, v); lct.cut(u, v); auto [sum, mx] = lct.queryPath(u, v);
+// Edge weights: create node e with setVal(e, w), link(u, e), link(e, v).
 struct LinkCutTree {
     static constexpr long long INF = 4e18;
     struct Node {
@@ -9,7 +9,9 @@ struct LinkCutTree {
         bool rev = false;
     };
     vector<Node> T;
-    LinkCutTree(int n = 0) : T(n + 1) {}
+    LinkCutTree(int n = 0) : T(n + 1) {
+        for (int i = 1; i <= n; ++i) T[i].sz = 1, T[i].mx = 0;
+    }
     bool isRoot(int x) const { return T[T[x].p].ch[0] != x && T[T[x].p].ch[1] != x; }
     void applyRev(int x) {
         if (!x) return;
@@ -30,8 +32,7 @@ struct LinkCutTree {
         T[x].mx = max({T[x].val, T[l].mx, T[r].mx});
     }
     void rotate(int x) {
-        int y = T[x].p, z = T[y].p;
-        int d = (T[y].ch[1] == x);
+        int y = T[x].p, z = T[y].p, d = (T[y].ch[1] == x);
         if (!isRoot(y)) T[z].ch[T[z].ch[1] == y] = x;
         T[x].p = z;
         T[y].ch[d] = T[x].ch[d ^ 1];
@@ -46,8 +47,7 @@ struct LinkCutTree {
         for (int i = (int)path.size() - 1; i >= 0; --i) push(path[i]);
         while (!isRoot(x)) {
             int y = T[x].p, z = T[y].p;
-            if (!isRoot(y))
-                rotate((T[y].ch[0] == x) == (T[z].ch[0] == y) ? y : x);
+            if (!isRoot(y)) rotate((T[y].ch[0] == x) == (T[z].ch[0] == y) ? y : x);
             rotate(x);
         }
     }
@@ -65,7 +65,11 @@ struct LinkCutTree {
     void makeRoot(int x) { access(x); applyRev(x); }
     int findRoot(int x) {
         access(x);
-        while (T[x].ch[0]) { push(x); x = T[x].ch[0]; }
+        while (true) {
+            push(x);
+            if (!T[x].ch[0]) break;
+            x = T[x].ch[0];
+        }
         splay(x);
         return x;
     }

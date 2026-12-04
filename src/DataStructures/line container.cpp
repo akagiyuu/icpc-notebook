@@ -1,9 +1,5 @@
-/*
- * Description: Container where you can add lines of the form kx+m, and query
- * maximum values at points x. Useful for dynamic programming (``convex hull
- * trick'').
- */
-#pragma once
+// Dynamic CHT (MAX of kx + m): O(log N) add & query. For MIN: add(-k, -m), return -query(x).
+// Usage: LineContainer lc; lc.add(k, m); ll best = lc.query(x);
 struct Line {
   mutable ll k, m, p;
   bool operator<(const Line& o) const { return k < o.k; }

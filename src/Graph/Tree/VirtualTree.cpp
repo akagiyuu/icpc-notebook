@@ -1,4 +1,5 @@
-// Virtual Tree (Auxiliary Tree) + Binary Lifting LCA (0-indexed)
+// Virtual Tree (Auxiliary Tree) + Binary Lifting LCA (0-indexed).
+// Usage: VirtualTree t(n); t.addEdge(u,v); t.init(0); auto vs = t.build(S); // root=vs[0], kids=t.vt[u]
 struct VirtualTree {
     int n, LOG, timer;
     vector<vector<int>> g, up, vt;

@@ -1,0 +1,7 @@
+\scriptsize
+\textbf{Sprague-Grundy:} $g(u)=\operatorname{mex}\{g(v):u\to v\}$; independent sum $g(G_1+G_2)=g(G_1)\oplus g(G_2)$.\\
+\textbf{Mis\`ere Nim} (last move loses): win iff $(\forall i,\,a_i\le 1\text{ and }\bigoplus a_i=0)$ or $(\exists i,\,a_i>1\text{ and }\bigoplus a_i\ne 0)$.\\
+\textbf{Staircase Nim} (move $i\to i-1$, 0-idx): Nim only on \textbf{odd} indices ($\bigoplus_{i\text{ odd}} a_i\ne 0$).\\
+\textbf{Green Hackenbush:} tree root $g(u)=\bigoplus_{v\in ch(u)}(g(v)+1)$; odd cycle $\equiv 1$ edge, even cycle $\equiv$ contract.\\
+\textbf{Interactive:} always \texttt{cout.flush()}/\texttt{endl}; disable \texttt{FastIO}; read verdict after every query; exit on \texttt{-1}.\\
+\textbf{Stress-test (bash):} \texttt{for((i=1;;i++));do ./gen \$i$>$in; ./sol$<$in$>$o1; ./bf$<$in$>$o2; diff -w o1 o2||break; done}

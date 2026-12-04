@@ -1,3 +1,5 @@
+// Hopcroft-Karp Bipartite Matching (0-indexed): O(E sqrt(V)).
+// Usage: set nx, ny; g[u].push_back(v); int m = maxMatch(); // match of u is mx[u] (-1 if none)
 const int N = 50000, INF = 1e9;
 int mx[N], my[N], d[N], nx, ny;
 vector<int> g[N];

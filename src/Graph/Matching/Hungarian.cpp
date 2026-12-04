@@ -1,4 +1,5 @@
-// Min-cost bipartite matching O(N^2 * M), 0-indexed (requires N <= M)
+// Min-cost bipartite matching (0-indexed, requires N <= M): O(N^2 * M).
+// Usage: auto [cost, match] = hungarian(a); // row i -> col match[i]; MAX cost: negate a & result.
 pair<long long, vector<int>> hungarian(const vector<vector<long long>> &a) {
     int n = a.size(), m = n ? a[0].size() : 0;
     const long long INF = 4e18;

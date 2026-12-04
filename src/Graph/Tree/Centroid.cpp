@@ -1,33 +1,26 @@
-int dfs_size(int u, int p) {
-    sz[u] = 1;
-    for (int v : adj[u]) {
-        if (v != p && !vis[v])
-            sz[u] += dfs_size(v, u);
+// Centroid Decomposition (0-indexed): O(N log N).
+// Usage: CentroidDecomp cd(n); cd.addEdge(u,v); cd.decompose(0, -1, [&](int c){ /* paths thru c */ });
+struct CentroidDecomp {
+    int n;
+    vector<vector<int>> adj;
+    vector<int> sub, par;
+    vector<char> vis;
+    CentroidDecomp(int _n = 0) : n(_n), adj(_n), sub(_n), par(_n, -1), vis(_n, 0) {}
+    void addEdge(int u, int v) { adj[u].push_back(v); adj[v].push_back(u); }
+    int dfs_sz(int u, int p) {
+        sub[u] = 1;
+        for (int v : adj[u]) if (v != p && !vis[v]) sub[u] += dfs_sz(v, u);
+        return sub[u];
     }
-    return sz[u];
-}
-int find_centroid(int u, int p, int tot) {
-    for (int v : adj[u]) {
-        if (v != p && !vis[v] && sz[v] > tot / 2)
-            return find_centroid(v, u, tot);
+    int find_c(int u, int p, int tot) {
+        for (int v : adj[u]) if (v != p && !vis[v] && sub[v] * 2 > tot) return find_c(v, u, tot);
+        return u;
     }
-    return u;
-}
-void dfs_distance(int u, int p, int d, vector<int> &dist) {
-    dist.push_back(d);
-    for (int v : adj[u]) {
-        if (v != p && !vis[v])
-            dfs_distance(v, u, d + 1, dist);
+    template <class F>
+    void decompose(int u, int p, F process) {
+        int c = find_c(u, -1, dfs_sz(u, -1));
+        vis[c] = 1; par[c] = p;
+        process(c);
+        for (int v : adj[c]) if (!vis[v]) decompose(v, c, process);
     }
-}
-void decompose(int u, int p) {
-    int tot = dfs_size(u, -1);
-    int c = find_centroid(u, -1, tot);
-    vis[c] = 1;
-    par_centroid[c] = (p == -1 ? c : p);
-    process_centroid(c);
-    for (int v : adj[c]) {
-        if (!vis[v])
-            decompose(v, c);
-    }
-}
+};

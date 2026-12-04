@@ -1,9 +1,4 @@
-// Fastest flow
-// Index from 0, directed
-// To use:
-// MaxFlow flow(n)
-// For each edge: flow.addEdge(u, v, c)
-// result = flow.getFlow(s, t)
+// Push-Relabel MaxFlow (0-indexed): Usage: MaxFlow f(n); f.addEdge(u,v,cap,bi); ll mf=f.getFlow(s,t);
 struct Edge {
     int u, v, c, f;
     int next;
@@ -93,7 +88,7 @@ private:
         h[u] = minH + 1;
     }
     void globalLabeling() {
-        REP(i,n) avail[i] = 1, h[i] = 0;
+        REP(i,n) avail[i] = 1, h[i] = 2 * n;
         h[s] = n; h[t] = 0;
         queue<int> q; q.push(t); avail[t] = false;
         while (!q.empty()) {

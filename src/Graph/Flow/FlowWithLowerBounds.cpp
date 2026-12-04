@@ -1,4 +1,6 @@
-// Flow with lower bounds [low, high] (0-indexed, requires DinicFlow)
+// Flow with lower bounds [lo, hi] (0-indexed, requires DinicFlow; returns -1 if infeasible).
+// Usage: BoundedFlow bf(n); int id=bf.addEdge(u,v,lo,hi); bf.feasible()/maxFlow(s,t)/minFlow(s,t);
+// Actual flow on edge id = lo + bf.dinic.edges[id].flow.
 struct BoundedFlow {
     int n, SS, TT;
     DinicFlow dinic;

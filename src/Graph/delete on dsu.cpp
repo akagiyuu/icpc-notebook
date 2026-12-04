@@ -1,95 +1,33 @@
-struct dsu_save {
-  int u, v;
-  int par_u, par_v;
-  dsu_save() {}
-  dsu_save(int _v, int _par_v, int _u, int _par_u)
-      : v(_v), par_v(_par_v), u(_u), par_u(_par_u) {}
-};
-class dsu_rollback {
- public:
-  vector<int> parent;
-  int comps;
-  stack<dsu_save> st_op;
-  dsu_rollback(){};
-  dsu_rollback(int n) {
-    parent.resize(n + 1, -1);
-    comps = n;
-  }
-  int find_set(int u) {
-    while (parent[u] > 0)
-      u = parent[u];
-    return u;
-  }
-  bool Union(int u, int v) {
-    int U = find_set(u);
-    int V = find_set(v);
-    if (U == V)
-      return false;
-    comps--;
-    st_op.push(dsu_save(U, parent[U], V, parent[V]));
-    int x = parent[U] + parent[V];
-    if (parent[U] > parent[V]) {
-      parent[U] = V;
-      parent[V] = x;
-    } else {
-      parent[U] = x;
-      parent[V] = U;
+// Offline Dynamic Connectivity (SegTree over time [0..T-1] + RollbackUF): O((Q+T) log T log N).
+// Usage: DynamicConn dc(n, T); dc.addEdge(u, v, l, r) for each edge's live interval; auto comps = dc.solve();
+struct DynamicConn {
+    int T, comps;
+    vector<vector<pair<int, int>>> tree;
+    RollbackUF uf;
+    DynamicConn(int n, int _T) : T(_T), comps(n), tree(4 * max(1, _T) + 4), uf(n) {}
+    void addEdge(int id, int l, int r, int ql, int qr, pair<int, int> e) {
+        if (qr < l || r < ql || ql > qr) return;
+        if (ql <= l && r <= qr) { tree[id].push_back(e); return; }
+        int m = (l + r) >> 1;
+        addEdge(id << 1, l, m, ql, qr, e);
+        addEdge(id << 1 | 1, m + 1, r, ql, qr, e);
     }
-    return true;
-  }
-  void rollback() {
-    if (st_op.empty())
-      return;
-    dsu_save x = st_op.top();
-    st_op.pop();
-    comps++;
-    parent[x.u] = x.par_u;
-    parent[x.v] = x.par_v;
-  }
-};
-struct query {
-  int u, v;
-  bool united;
-};
-class QueryTree {
-  vector<vector<query>> t;
-  dsu_rollback dsu;
-  int T;
- public:
-  QueryTree(int _T, int n) {
-    this->T = _T;
-    this->dsu = dsu_rollback(n);
-    t.resize(4 * T + 4);
-  }
-  void add_to_tree(int id, int l, int r, int u, int v, query q) {
-    if (v < l || r < u || u > v)
-      return;
-    if (u <= l && r <= v) {
-      t[id].push_back(q);
-      return;
+    void addEdge(int u, int v, int l, int r) { addEdge(1, 0, T - 1, l, r, {u, v}); }
+    void dfs(int id, int l, int r, vector<int> &ans) {
+        int snap = uf.time(), prev_c = comps;
+        for (auto &[u, v] : tree[id]) if (uf.join(u, v)) --comps;
+        if (l == r) ans[l] = comps;
+        else {
+            int m = (l + r) >> 1;
+            dfs(id << 1, l, m, ans);
+            dfs(id << 1 | 1, m + 1, r, ans);
+        }
+        uf.rollback(snap);
+        comps = prev_c;
     }
-    int mid = (l + r) >> 1;
-    add_to_tree(2 * id, l, mid, u, v, q);
-    add_to_tree(2 * id + 1, mid + 1, r, u, v, q);
-  }
-  void add_query(query q, int l, int r) { add_to_tree(1, 0, T - 1, l, r, q); }
-  void DFS(int id, int l, int r, vector<int>& ans) {
-    for (query& q : t[id])
-      q.united = dsu.Union(q.u, q.v);
-    if (l == r) {
-      ans[l] = dsu.comps;
-    } else {
-      int mid = (l + r) >> 1;
-      DFS(2 * id, l, mid, ans);
-      DFS(2 * id + 1, mid + 1, r, ans);
+    vector<int> solve() {
+        vector<int> ans(T);
+        if (T > 0) dfs(1, 0, T - 1, ans);
+        return ans;
     }
-    for (query& q : t[id])
-      if (q.united)
-        dsu.rollback();
-  }
-  vector<int> compute() {
-    vector<int> ans(T);  // T query
-    DFS(1, 0, T - 1, ans);
-    return ans;
-  }
 };

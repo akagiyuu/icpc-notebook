@@ -1,0 +1,9 @@
+\scriptsize
+\textbf{K\"onig's Theorem (Bipartite):} $|\text{Max Matching}| = |\text{Min Vertex Cover}|$, $|\text{Max Indep. Set}| = |V| - |\text{MM}|$.
+\emph{Build MVC:} DFS from unmatched $L$ using unmatched $L\to R$ and matched $R\to L$; $\text{MVC} = (L\setminus\text{vis}) \cup (R\cap\text{vis})$.\\
+\textbf{Hall's Marriage Theorem:} Bipartite $L\cup R$ has an $L$-saturating matching $\iff \forall S\subseteq L,\; |N(S)|\ge |S|$.\\
+\textbf{Min Vertex Cut (Max-Flow):} Split each $v$ into $v_{\text{in}}\to v_{\text{out}}$ with cap $1$ (or $w_v$); original edge $(u,v)$ becomes $u_{\text{out}}\to v_{\text{in}}$ with cap $\mathbf{\infty}$ (NOT $2$!).\\
+\textbf{Min Path Cover in DAG:} Build bipartite $G'=(V_{\text{out}}\cup V_{\text{in}}, E)$; vertex-disjoint $\text{MPC} = n - |\text{MM}(G')|$.
+If paths may share vertices, take transitive closure first (by \textbf{Dilworth's Theorem}, $\text{MPC} = |\text{Max Antichain}|$).\\
+\textbf{Planar Graph (Euler):} $f + v = e + c + 1$ ($c$ components; connected: $f + v = e + 2$; simple $v\ge 3 \Rightarrow e \le 3v - 6$).\\
+\textbf{Matrix-Tree (Kirchhoff):} $L = D - A$ ($L_{ii}=\deg(i)$, $L_{ij}=-\#edges(i,j)$); \#spanning trees $= |\det(L')|$ after deleting any 1 row \& col. (Directed rooted at $r$: $L_{ii}=\text{in\_deg}(i)$, $L_{ij}=-\#(j\to i)$, delete row/col $r$.)

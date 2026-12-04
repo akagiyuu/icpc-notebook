@@ -1,3 +1,5 @@
+// Aho-Corasick: O(sum|pat| + |text|). NOTE: change first = 'a' for lowercase!
+// Usage: AhoCorasick ac(pats); ac.find(text) [longest match id/pos]; ac.findAll(pats, text) [all matches].
 struct AhoCorasick {
 	enum {alpha = 26, first = 'A'}; // change this!
 	struct Node {

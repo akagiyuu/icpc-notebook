@@ -1,14 +1,5 @@
-/**
- * Author: Lukas Polacek, Simon Lindholm
- * Date: 2019-12-26
- * License: CC0
- * Source: folklore
- * Description: Disjoint-set data structure with undo.
- * If undo is not needed, skip st, time() and rollback().
- * Usage: int t = uf.time(); ...; uf.rollback(t);
- * Time: O(log(N))
- */
-#pragma once
+// Rollback DSU (0-indexed): O(log N) per op.
+// Usage: RollbackUF uf(n); int t = uf.time(); uf.join(u, v); uf.rollback(t);
 struct RollbackUF {
   vi e;
   vector<pii> st;
@@ -23,10 +14,8 @@ struct RollbackUF {
   }
   bool join(int a, int b) {
     a = find(a), b = find(b);
-    if (a == b)
-      return false;
-    if (e[a] > e[b])
-      swap(a, b);
+    if (a == b) return false;
+    if (e[a] > e[b]) swap(a, b);
     st.emb(a, e[a]);
     st.emb(b, e[b]);
     e[a] += e[b];

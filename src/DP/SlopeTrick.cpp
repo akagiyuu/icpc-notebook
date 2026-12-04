@@ -1,4 +1,6 @@
-// Slope Trick for convex piecewise-linear function f(x)
+// Slope Trick for convex piecewise-linear f(x).
+// Usage: SlopeTrick st; st.add_abs(a[i]); st.clear_right() (enforce x_{i-1}<=x_i);
+//        st.shift(-D, +D) (enforce |x_i - x_{i-1}| <= D); min val = st.min_f; eval f(x) = st.query(x).
 struct SlopeTrick {
     static constexpr long long INF = 4e18;
     long long min_f = 0, add_l = 0, add_r = 0;

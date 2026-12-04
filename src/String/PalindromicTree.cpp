@@ -1,4 +1,5 @@
-// Palindromic Tree (Eertree) - O(N), distinct palindromes = sz - 2
+// Palindromic Tree (Eertree): O(N), distinct palindromes = sz - 2.
+// Usage: Eertree et(s); et.calc_occ(); // nodes 2..sz-1: len[i], total occ[i], #suffix pals num[i]
 struct Eertree {
     string s;
     vector<array<int, 26>> nxt;

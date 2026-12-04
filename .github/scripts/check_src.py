@@ -18,14 +18,20 @@ using vi = vector<int>;
 """
 
 STANDALONE_FILES = [
-    "Algorithm/DequeMinMax.cpp",
     "Algorithm/Ternary Search.cpp",
     "Algorithm/gentest.cpp",
+    "Algorithm/mo algorithm.cpp",
+    "Algorithm/mo algorithm on trees.cpp",
+    "Algorithm/parallel binary search.cpp",
+    "DataStructures/BIT2D.cpp",
+    "DataStructures/FenwickAndRMQ.cpp",
     "DataStructures/LazySegWalk.cpp",
     "DataStructures/LiChaoTree.cpp",
     "DataStructures/LinkCutTree.cpp",
-    "DataStructures/OrderStaticsTree.cpp",
+    "DataStructures/OrderStatisticsTree.cpp",
+    "DataStructures/PersistentDSU.cpp",
     "DataStructures/PersistentSeg.cpp",
+    "DataStructures/RMQ 2D.cpp",
     "DataStructures/SegTreeBeats.cpp",
     "DataStructures/Treap.cpp",
     "DataStructures/WaveletTree.cpp",
@@ -35,35 +41,55 @@ STANDALONE_FILES = [
     "DataStructures/kdTree.cpp",
     "DataStructures/line container.cpp",
     "DataStructures/persistent trie.cpp",
-    "DataStructures/presistentDSU.cpp",
     "DataStructures/trie.cpp",
     "DP/AliensTrick.cpp",
     "DP/DP Digit.cpp",
     "DP/DP SOS.cpp",
     "DP/DivideAndConquer.cpp",
+    "DP/Knuth Opt.cpp",
     "DP/SlopeTrick.cpp",
     "Graph/AllAboutTarjan.cpp",
+    "Graph/Biconnected.cpp",
+    "Graph/DirectedMST.cpp",
+    "Graph/EulerianPath.cpp",
     "Graph/TwoSAT.cpp",
-    "Graph/delete on dsu.cpp",
     "Graph/find_triangles.cpp",
     "Graph/Flow/Dinic.cpp",
     "Graph/Flow/GlobalMinCut.cpp",
     "Graph/Flow/MaxFlowFast.cpp",
+    "Graph/Flow/MaxFlowMinCost.cpp",
     "Graph/Matching/BipartiteMatching.cpp",
     "Graph/Matching/GeneralMatching.cpp",
     "Graph/Matching/Hungarian.cpp",
+    "Graph/Tree/Centroid.cpp",
     "Graph/Tree/DSUonTree.cpp",
     "Graph/Tree/HLD.cpp",
     "Graph/Tree/VirtualTree.cpp",
     "Magic/FastIO.cpp",
     "Magic/OEIS.cpp",
+    "Magic/Pragma.cpp",
+    "Magic/fast hash table.cpp",
     "Magic/fast knapsack.cpp",
-    "Magic/fragma.cpp",
     "String/Aho.cpp",
+    "String/Hashing.cpp",
     "String/KMP.cpp",
+    "String/Manacher.cpp",
     "String/PalindromicTree.cpp",
+    "String/SuffixArray.cpp",
     "String/minimal string rotation.cc",
     "String/suffix automaton.cc",
+]
+
+BUNDLES = [
+    ("Flow bundle", [
+        "Graph/Flow/Dinic.cpp",
+        "Graph/Flow/GomoryHu.cpp",
+        "Graph/Flow/FlowWithLowerBounds.cpp",
+    ]),
+    ("DynamicConn bundle", [
+        "DataStructures/dsu with undo.cpp",
+        "Graph/delete on dsu.cpp",
+    ]),
 ]
 
 
@@ -103,20 +129,20 @@ def check_compile() -> int:
                 print(f"COMPILE ERROR in {rel}:\n{res.stderr}", file=sys.stderr)
                 return 1
 
-        # Combined DinicFlow + GomoryHu + FlowWithLowerBounds check
-        combined = HEADER + "\n"
-        for rel in ["Graph/Flow/Dinic.cpp", "Graph/Flow/GomoryHu.cpp", "Graph/Flow/FlowWithLowerBounds.cpp"]:
-            with open(os.path.join(ROOT, rel), "r", encoding="utf-8", errors="replace") as fp:
-                combined += fp.read() + "\n"
-        tp = os.path.join(td, "flow_bundle.cpp")
-        with open(tp, "w", encoding="utf-8") as fp:
-            fp.write(combined)
-        res = subprocess.run([cxx, "-fsyntax-only", "-std=c++17", "-Wall", tp], capture_output=True, text=True)
-        if res.returncode != 0:
-            print(f"COMPILE ERROR in Flow bundle:\n{res.stderr}", file=sys.stderr)
-            return 1
+        for name, rels in BUNDLES:
+            combined = HEADER + "\n"
+            for rel in rels:
+                with open(os.path.join(ROOT, rel), "r", encoding="utf-8", errors="replace") as fp:
+                    combined += fp.read() + "\n"
+            tp = os.path.join(td, "bundle.cpp")
+            with open(tp, "w", encoding="utf-8") as fp:
+                fp.write(combined)
+            res = subprocess.run([cxx, "-fsyntax-only", "-std=c++17", "-Wall", tp], capture_output=True, text=True)
+            if res.returncode != 0:
+                print(f"COMPILE ERROR in {name}:\n{res.stderr}", file=sys.stderr)
+                return 1
 
-    print(f"Compiled {len(STANDALONE_FILES) + 1} targets cleanly.")
+    print(f"Compiled {len(STANDALONE_FILES) + len(BUNDLES)} targets cleanly.")
     return 0
 
 

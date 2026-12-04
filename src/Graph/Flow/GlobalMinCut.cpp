@@ -1,38 +1,32 @@
-// Adjacency matrix implementation of Stoer-Wagner min cut algorithm.
-// Running time: O(|V|^3)
-// INPUT: graph, constructed using AddEdge()
-// OUTPUT: (min cut value, nodes in half of min cut)
-typedef vector<int> VI;
-typedef vector<VI> VVI;
-const int INF = 1000000000;
-pair<int, VI> GetMinCut(VVI &weights) {
-    int N = weights.size();
-    VI used(N), cut, best_cut;
-    int best_weight = -1;
-    for (int phase = N-1; phase >= 0; phase--) {
-        VI w = weights[0];
-        VI added = used;
-        int prev, last = 0;
-        for (int i = 0; i < phase; i++) {
+// Stoer-Wagner Global Min-Cut (undirected weighted, 0-indexed): O(V^3).
+// Usage: w[u][v]=w[v][u]=cap (0 if none); auto [cut_w, side] = globalMinCut(w);
+pair<long long, vector<int>> globalMinCut(vector<vector<long long>> weights) {
+    int n = weights.size();
+    vector<int> used(n);
+    vector<vector<int>> co(n);
+    for (int i = 0; i < n; ++i) co[i] = {i};
+    long long best_w = LLONG_MAX;
+    vector<int> best_cut;
+    for (int ph = n - 1; ph >= 1; --ph) {
+        vector<long long> w = weights[0];
+        vector<int> added = used;
+        int prev = 0, last = 0;
+        for (int i = 0; i < ph; ++i) {
             prev = last;
             last = -1;
-            for (int j = 1; j < N; j++)
+            for (int j = 1; j < n; ++j)
                 if (!added[j] && (last == -1 || w[j] > w[last])) last = j;
-            if (i == phase-1) {
-                for (int j=0; j<N; j++) weights[prev][j] += weights[last][j];
-                for (int j=0; j<N; j++) weights[j][prev] = weights[prev][j];
-                used[last] = true;
-                cut.push_back(last);
-                if (best_weight == -1 || w[last] < best_weight) {
-                    best_cut = cut;
-                    best_weight = w[last];
-                }
+            if (i == ph - 1) {
+                if (w[last] < best_w) best_w = w[last], best_cut = co[last];
+                for (int j = 0; j < n; ++j) weights[prev][j] += weights[last][j];
+                for (int j = 0; j < n; ++j) weights[j][prev] = weights[prev][j];
+                co[prev].insert(co[prev].end(), co[last].begin(), co[last].end());
+                used[last] = 1;
             } else {
-                for (int j = 0; j < N; j++)
-                    w[j] += weights[last][j];
-                added[last] = true;
+                for (int j = 0; j < n; ++j) w[j] += weights[last][j];
+                added[last] = 1;
             }
         }
     }
-    return make_pair(best_weight, best_cut);
+    return {best_w, best_cut};
 }

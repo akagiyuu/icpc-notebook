@@ -1,22 +1,15 @@
-// SOS DP - Time: O(N * 2^N) | Space: O(2^N)
-// Init: f[mask] = a[mask] | inv = 1: Mobius Inversion (recover a[] from f[])
-// Tricks:
-// - Count (x & y) == 0 : y is subset of (~x) -> query f[((1 << N) - 1) ^ x]
-// - OR Convolution c[k] = sum_{i|j=k} a[i]*b[j]:
-//     sos_sub(a, 0); sos_sub(b, 0); f[i] = a[i]*b[i]; sos_sub(f, 1);
-// - AND Convolution c[k] = sum_{i&j=k} a[i]*b[j]:
-//     sos_sup(a, 0); sos_sup(b, 0); f[i] = a[i]*b[i]; sos_sup(f, 1);
-const int N = 20;
-long long f[1 << N];
-// Subset sum: f[mask] = sum(a[sub]) where (sub & mask) == sub
-void sos_sub(long long f[], bool inv = 0) {
-    for (int i = 0; i < N; ++i)
-        for (int m = 0; m < (1 << N); ++m)
+// SOS DP - Time: O(n * 2^n) | Space: O(2^n) | inv = 1: Mobius inversion
+// - Count (x & y) == 0: query f[((1 << n) - 1) ^ x] after sos_sub(f, n, 0)
+// - OR conv: sos_sub(a,n,0); sos_sub(b,n,0); c[i]=a[i]*b[i]; sos_sub(c,n,1);
+// - AND conv: sos_sup(a,n,0); sos_sup(b,n,0); c[i]=a[i]*b[i]; sos_sup(c,n,1);
+// - Submask enum O(3^n): for (int s = m; s; s = (s - 1) & m) {}
+void sos_sub(vector<long long> &f, int n, bool inv = false) {
+    for (int i = 0; i < n; ++i)
+        for (int m = 0; m < (1 << n); ++m)
             if (m & (1 << i)) f[m] += (inv ? -1 : 1) * f[m ^ (1 << i)];
 }
-// Superset sum: f[mask] = sum(a[sup]) where (sup & mask) == mask
-void sos_sup(long long f[], bool inv = 0) {
-    for (int i = 0; i < N; ++i)
-        for (int m = (1 << N) - 1; m >= 0; --m)
+void sos_sup(vector<long long> &f, int n, bool inv = false) {
+    for (int i = 0; i < n; ++i)
+        for (int m = (1 << n) - 1; m >= 0; --m)
             if (!(m & (1 << i))) f[m] += (inv ? -1 : 1) * f[m ^ (1 << i)];
 }

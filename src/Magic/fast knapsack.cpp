@@ -1,13 +1,5 @@
-/**
- * Author: Mårten Wiman
- * License: CC0
- * Source: Pisinger 1999, "Linear Time Algorithms for Knapsack Problems with
- * Bounded Weights" Description: Given N non-negative integer weights w and a
- * non-negative target t, computes the maximum S <= t such that S is the sum of
- * some subset of the weights. Time: O(N \max(w_i)) Status: Tested on
- * kattis:eavesdropperevasion, stress-tested
- */
-#pragma once
+// Linear Subset Sum: max sum S <= t from non-neg integer weights w[] in O(N * max(w)).
+// Usage: int best = knapsack(w, target);
 int knapsack(vi w, int t) {
   int a = 0, b = 0, x;
   while (b < sz(w) && a + w[b] <= t)

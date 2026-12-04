@@ -1,5 +1,6 @@
-// XOR Linear Basis over F_2 (up to 62 bits): subset XOR queries in O(B).
-// Ops: insert(x), can(x), max_xor(init), min_xor(init), kth_xor(k) [1-indexed, incl 0], merge(o).
+// XOR Linear Basis over F_2 (up to 62 bits): O(B) per op.
+// Usage: XorBasis xb; xb.insert(x); xb.can(x); xb.max_xor(); xb.kth_xor(k) [1-idx, 1st=0]; xb.merge(o);
+// Note: min_xor(x) minimizes x^sub (incl 0); min non-zero XOR = lowest non-zero b[i] (0 if sz < n).
 struct XorBasis {
     static const int B = 62;
     long long b[B]{};

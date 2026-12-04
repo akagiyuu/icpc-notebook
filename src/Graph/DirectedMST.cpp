@@ -1,89 +1,75 @@
-const int maxe = 100111, maxv = 100;
-// Index from 0, running time O(E*V)
-namespace chuliu {
-    struct Cost;
-    vector<Cost> costlist;
-    struct Cost {
-        int id, val, used, a, b, pos;
-        Cost() { val = -1; used = 0; }
-        Cost(int _id, int _val, bool temp) {
-            a = b = -1; id = _id; val = _val; used = 0;
-            pos = costlist.size(); costlist.push_back(*this);
-        }
-        Cost(int _a, int _b) {
-            a = _a; b = _b; id = -1; val = costlist[a].val-costlist[b].val;
-            used = 0; pos = costlist.size(); costlist.push_back(*this);
-        }
-        void push() {
-            if (id == -1) {
-                costlist[a].used += used;
-                costlist[b].used -= used;
-            }
-        }
+// Directed MST (Chu-Liu/Edmonds via Skew Heap): O(E log V), 0-indexed.
+// Usage: vector<DMEdge> es={{u,v,w},...}; auto [cost, par] = dmst(n, root, es); // {-1,{}} if unreachable
+struct DMEdge { int a, b; long long w; };
+struct DMNode {
+    DMEdge key;
+    DMNode *l = nullptr, *r = nullptr;
+    long long delta = 0;
+    void prop() {
+        key.w += delta;
+        if (l) l->delta += delta;
+        if (r) r->delta += delta;
+        delta = 0;
+    }
+    DMEdge top() { prop(); return key; }
+};
+DMNode *dm_merge(DMNode *a, DMNode *b) {
+    if (!a || !b) return a ? a : b;
+    a->prop(); b->prop();
+    if (a->key.w > b->key.w) swap(a, b);
+    swap(a->l, (a->r = dm_merge(b, a->r)));
+    return a;
+}
+void dm_pop(DMNode *&a) { a->prop(); a = dm_merge(a->l, a->r); }
+pair<long long, vector<int>> dmst(int n, int r, const vector<DMEdge> &g) {
+    vector<int> uf(n, -1);
+    vector<pair<int, int>> st;
+    auto find = [&](int x) { while (uf[x] >= 0) x = uf[x]; return x; };
+    auto join = [&](int a, int b) {
+        a = find(a); b = find(b);
+        if (a == b) return false;
+        if (uf[a] > uf[b]) swap(a, b);
+        st.push_back({a, uf[a]}); st.push_back({b, uf[b]});
+        uf[a] += uf[b]; uf[b] = a; return true;
     };
-    struct Edge {
-        int u, v;
-        Cost cost;
-        Edge() {}
-        Edge(int id, int _u, int _v, int c) {
-            u = _u; v = _v; cost = Cost(id, c, 0);
-        }
-    } edge[maxe];
-    int n, m, root, pre[maxv], node[maxv], vis[maxv], best[maxv];
-    void init(int _n) {
-        n = _n; m = 0;
-        costlist.clear();
-    }
-    void add(int id, int u, int v, int c) {
-        edge[m++] = Edge(id, u, v, c);
-    }
-    int mst(int root) {
-        int ret = 0;
-        while (true) {
-            REP(i, n) best[i] = -1;
-            REP(e, m) {
-                int u = edge[e].u, v = edge[e].v;
-                if ((best[v] == -1 || edge[e].cost.val < costlist[best[v]].val) && u != v) {
-                    pre[v] = u;
-                    best[v] = edge[e].cost.pos;
-                }
+    auto rollback = [&](int t) {
+        for (int i = (int)st.size(); i-- > t;) uf[st[i].first] = st[i].second;
+        st.resize(t);
+    };
+    vector<DMNode*> heap(n, nullptr);
+    vector<DMNode> pool; pool.reserve(g.size());
+    for (auto e : g) { pool.push_back({e}); heap[e.b] = dm_merge(heap[e.b], &pool.back()); }
+    long long res = 0;
+    vector<int> seen(n, -1), path(n), par(n);
+    seen[r] = r;
+    vector<DMEdge> Q(n), in(n, {-1, -1, 0}), comp;
+    deque<tuple<int, int, vector<DMEdge>>> cycs;
+    for (int s = 0; s < n; ++s) {
+        int u = s, qi = 0, w;
+        while (seen[u] < 0) {
+            if (!heap[u]) return {-1, {}};
+            DMEdge e = heap[u]->top();
+            heap[u]->delta -= e.w; dm_pop(heap[u]);
+            Q[qi] = e; path[qi++] = u; seen[u] = s;
+            res += e.w; u = find(e.a);
+            if (seen[u] == s) {
+                DMNode *cyc = nullptr;
+                int end = qi, time = (int)st.size();
+                do cyc = dm_merge(cyc, heap[w = path[--qi]]);
+                while (join(u, w));
+                u = find(u); heap[u] = cyc; seen[u] = -1;
+                cycs.push_front({u, time, {Q.begin() + qi, Q.begin() + end}});
             }
-            REP(i, n) if (i != root && best[i] == -1) return -1;
-            int cntnode = 0;
-            memset(node, -1, sizeof node); memset(vis, -1, sizeof vis);
-            REP(i, n) if (i != root) {
-                ret += costlist[best[i]].val;
-                costlist[best[i]].used++;
-                int v = i;
-                while (vis[v] != i && node[v] == -1 && v != root) {
-                    vis[v] = i;
-                    v = pre[v];
-                }
-                if (v != root && node[v] == -1) {
-                    for (int u = pre[v]; u != v; u = pre[u]) node[u] = cntnode;
-                    node[v] = cntnode++;
-                }
-            }
-            if (cntnode == 0) break;
-            REP(i, n) if (node[i] == -1) node[i] = cntnode++;
-            REP(e, m) {
-                int v = edge[e].v;
-                edge[e].u = node[edge[e].u];
-                edge[e].v = node[edge[e].v];
-                if (edge[e].u != edge[e].v) edge[e].cost = Cost(edge[e].cost.pos, best[v]);
-            }
-            n = cntnode;
-            root = node[root];
         }
-        return ret;
+        for (int i = 0; i < qi; ++i) in[find(Q[i].b)] = Q[i];
     }
-    vector<int> trace() {
-        vector<int> ret;
-        FORD(i, costlist.size()-1,0) costlist[i].push();
-        REP(i, costlist.size()) {
-            Cost cost = costlist[i];
-            if (cost.id != -1 && cost.used > 0) ret.push_back(cost.id);
-        }
-        return ret;
+    for (auto &[u, t, c] : cycs) {
+        rollback(t);
+        DMEdge inEdge = in[u];
+        for (auto &e : c) in[find(e.b)] = e;
+        in[find(inEdge.b)] = inEdge;
     }
+    for (int i = 0; i < n; ++i) par[i] = in[i].a;
+    par[r] = r;
+    return {res, par};
 }

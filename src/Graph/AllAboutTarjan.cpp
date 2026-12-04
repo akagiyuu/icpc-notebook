@@ -1,5 +1,5 @@
-// Notes: 0-based node indexing
-// ---------------- Tarjan SCC (recursive) ----------------
+// Tarjan SCC (0-indexed): comp[] is in REVERSE topo order (u->v => comp[u] >= comp[v]).
+// Usage: TarjanSCC scc(n); scc.addEdge(u,v); scc.run(); auto dag = scc.buildCondensation();
 struct TarjanSCC {
     int n;
     vector<vector<int>> g;
@@ -61,7 +61,8 @@ struct TarjanSCC {
         return cg;
     }
 };
-// ---------------- Bridges & Articulation Points (low-link) ----------------
+// Bridges & Articulation Points (0-indexed, supports multi-edges via unique edge id).
+// Usage: BridgesAP b(n); b.addEdge(u,v,eid); b.run(); use b.bridges & b.isArticulation[u].
 struct BridgesAP {
     int n;
     // store (to, edge_id)

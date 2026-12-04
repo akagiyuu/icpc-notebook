@@ -1,4 +1,6 @@
-// 2-SAT using Tarjan SCC (0-indexed variables: 2*x = true, 2*x+1 = false)
+// 2-SAT via Tarjan SCC (0-indexed: 2*x = true, 2*x+1 = false).
+// Usage: TwoSAT ts(n); ts.either(x,1,y,0) [x OR !y]; ts.setVal(x,1); if(ts.solve()) use ts.ans[i];
+// XOR(x,y): either(x,1,y,1) & either(x,0,y,0); XNOR(x==y): either(x,1,y,0) & either(x,0,y,1).
 struct TwoSAT {
     int n, timer, sccCnt;
     vector<vector<int>> g;

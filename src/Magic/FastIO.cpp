@@ -1,19 +1,19 @@
-// Fast I/O using fread / fwrite
+// Fast I/O using fread / fwrite (do NOT mix with cin/scanf; flush() on interactive!)
 namespace FastIO {
     static const int BUF = 1 << 16;
     char ibuf[BUF], obuf[BUF];
     int ipos = 0, ilen = 0, opos = 0;
-    inline char gc() {
+    inline int gc() {
         if (ipos == ilen) {
-            ilen = fread(ibuf, 1, BUF, stdin);
+            ilen = (int)fread(ibuf, 1, BUF, stdin);
             ipos = 0;
             if (!ilen) return EOF;
         }
-        return ibuf[ipos++];
+        return (unsigned char)ibuf[ipos++];
     }
     template <class T>
     inline bool readInt(T &x) {
-        char c = gc();
+        int c = gc();
         while (c != EOF && c <= ' ') c = gc();
         if (c == EOF) return false;
         bool neg = false;

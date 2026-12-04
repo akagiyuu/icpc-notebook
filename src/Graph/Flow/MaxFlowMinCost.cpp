@@ -1,77 +1,65 @@
-class MaxFlowMinCost {
-    static const int INF = (int)1e9 + 7;
-    static const long long LL_INF = (long long)1e18 + 7LL;
-    struct Edge {
-        int from, to, flow, capa;
-        long long cost;
-        Edge(int _from = 0, int _to = 0, int _capa = 0, long long _cost = 0) {
-            from = _from; to = _to; flow = 0; capa = _capa; cost = _cost;
-        }
-        int residual(void) const {
-            return capa - flow;
-        }
-    };
-    int numNode;
-    vector<vector<int>> adj;
-    vector<Edge> edges;
-    vector<long long> dist;
-    vector<int> trc;
-    vector<bool> inQueue;
-public:
-    MaxFlowMinCost(int _numNode = 0) {
-        numNode = _numNode;
-        adj.assign(numNode + 7, vector<int>());
-        dist.assign(numNode + 7, 0);
-        trc.assign(numNode + 7, -1);
-        inQueue.assign(numNode + 7, false);
+// Min-Cost Max-Flow (0-indexed, Johnson Potentials + Dijkstra): O(F * E log V).
+// Usage: MCMF mf(n); mf.addEdge(u,v,cap,cost); auto [flow,cost] = mf.minCostFlow(s,t,maxf,hasNeg);
+struct MCMF {
+    static constexpr long long INF = 4e18;
+    struct Edge { int to, rev; long long cap, flow, cost; };
+    int n;
+    vector<vector<Edge>> g;
+    vector<long long> pot, dist;
+    vector<int> pv, pe;
+    MCMF(int _n = 0) : n(_n), g(_n), pot(_n, 0), dist(_n), pv(_n), pe(_n) {}
+    int addEdge(int u, int v, long long cap, long long cost) {
+        int id = g[u].size();
+        g[u].push_back({v, (int)g[v].size(), cap, 0, cost});
+        g[v].push_back({u, id, 0, 0, -cost});
+        return id;
     }
-    int addEdge(int from, int to, int capa, long long cost) {
-        adj[from].push_back(edges.size());
-        edges.push_back(Edge(from, to, capa, cost));
-        adj[to].push_back(edges.size());
-        edges.push_back(Edge(to, from, 0, -cost));
-        return edges.size() - 2;
-    }
-private:
-    bool fordBellman(int s, int t) {
-        FOR(i, 1, numNode) {
-            dist[i] = LL_INF;
-            trc[i] = -1;
-            inQueue[i] = false;
-        }
+    void initPot(int s) { // call only if negative costs exist (no neg cycle)
+        fill(pot.begin(), pot.end(), INF);
+        vector<char> inq(n, 0);
         queue<int> q;
-        dist[s] = 0; q.push(s); inQueue[s] = true;
+        pot[s] = 0; q.push(s); inq[s] = 1;
         while (!q.empty()) {
-            int u = q.front(); q.pop(); inQueue[u] = false;
-            for (int id : adj[u]) if (edges[id].residual() > 0) {
-                int v = edges[id].to;
-                if (minimize(dist[v], dist[u] + edges[id].cost)) {
-                    trc[v] = id;
-                    if (!inQueue[v]) {
-                        q.push(v); inQueue[v] = true;
+            int u = q.front(); q.pop(); inq[u] = 0;
+            for (const auto &e : g[u]) if (e.cap > e.flow && pot[u] + e.cost < pot[e.to]) {
+                pot[e.to] = pot[u] + e.cost;
+                if (!inq[e.to]) q.push(e.to), inq[e.to] = 1;
+            }
+        }
+    }
+    pair<long long, long long> minCostFlow(int s, int t, long long maxf = INF, bool hasNeg = false) {
+        fill(pot.begin(), pot.end(), 0);
+        if (hasNeg) initPot(s);
+        long long flow = 0, cost = 0;
+        while (flow < maxf) {
+            fill(dist.begin(), dist.end(), INF);
+            using P = pair<long long, int>;
+            priority_queue<P, vector<P>, greater<P>> pq;
+            dist[s] = 0; pq.push({0, s});
+            while (!pq.empty()) {
+                auto [d, u] = pq.top(); pq.pop();
+                if (d != dist[u]) continue;
+                for (int i = 0; i < (int)g[u].size(); ++i) {
+                    const auto &e = g[u][i];
+                    if (e.cap <= e.flow) continue;
+                    long long nd = d + e.cost + pot[u] - pot[e.to];
+                    if (nd < dist[e.to]) {
+                        dist[e.to] = nd; pv[e.to] = u; pe[e.to] = i;
+                        pq.push({nd, e.to});
                     }
                 }
             }
-        }
-        return dist[t] < LL_INF;
-    }
-public:
-    pair<int, long long> getFlow(int src, int snk) {
-        int totFlow = 0;
-        long long totCost = 0;
-        while (fordBellman(src, snk)) {
-            int delta = INF;
-            for (int u = snk; u != src; u = edges[trc[u]].from) minimize(delta, edges[trc[u]].residual());
-            for (int u = snk; u != src; u = edges[trc[u]].from) {
-                edges[trc[u]].flow += delta;
-                edges[trc[u] ^ 1].flow -= delta;
+            if (dist[t] == INF) break;
+            for (int i = 0; i < n; ++i) if (dist[i] < INF) pot[i] += dist[i];
+            // if (pot[t] >= 0) break; // uncomment to minimize cost for ANY flow (not max flow)
+            long long add = maxf - flow;
+            for (int v = t; v != s; v = pv[v]) add = min(add, g[pv[v]][pe[v]].cap - g[pv[v]][pe[v]].flow);
+            for (int v = t; v != s; v = pv[v]) {
+                auto &e = g[pv[v]][pe[v]];
+                e.flow += add; g[v][e.rev].flow -= add;
             }
-            totFlow += delta;
-            totCost += delta * dist[snk];
+            flow += add; cost += add * pot[t];
         }
-        return make_pair(totFlow, totCost);
-    }
-    int traceFlow(int id) const {
-        return edges[id].flow;
+        return {flow, cost};
     }
 };

@@ -1,62 +1,58 @@
-/*
---------
-Problem:
---------
-https://www.spoj.com/problems/COT2/
-Given a tree with N nodes and Q queries. Each node has an integer weight.
-Each query provides two numbers u and v, ask for how many different integers weight of nodes
-there are on path from u to v.
-----------
-Modify DFS:
-----------
-For each node u, maintain the start and the end DFS time. Let's call them ST(u) and EN(u).
-=> For each query, a node is considered if its occurrence count is one.
---------------
-Query solving:
---------------
-Let's query be (u, v). Assume that ST(u) <= ST(v). Denotes P as LCA(u, v).
-Case 1: P = u
-Our query would be in range [ST(u), ST(v)].
-Case 2: P != u
-Our query would be in range [EN(u), ST(v)] + [ST(p), ST(p)]
-*/
-void update(int& L, int& R, int qL, int qR) {
-  while (L > qL)
-    add(--L);
-  while (R < qR)
-    add(++R);
-  while (L < qL)
-    del(L++);
-  while (R > qR)
-    del(R--);
-}
-vector<int> MoQueries(int n, vector<query> Q) {
-  block_size = sqrt((int)nodes.size());
-  sort(Q.begin(), Q.end(), [](const query& A, const query& B) {
-    return (ST[A.l] / block_size != ST[B.l] / block_size)
-               ? (ST[A.l] / block_size < ST[B.l] / block_size)
-               : (ST[A.r] < ST[B.r]);
-  });
-  vector<int> res;
-  res.resize((int)Q.size());
-  LCA lca;
-  lca.initialize(n);
-  int L = 1, R = 0;
-  for (query q : Q) {
-    int u = q.l, v = q.r;
-    if (ST[u] > ST[v])
-      swap(u, v);  // assume that S[u] <= S[v]
-    int parent = lca.get(u, v);
-    if (parent == u) {
-      int qL = ST[u], qR = ST[v];
-      update(L, R, qL, qR);
-    } else {
-      int qL = EN[u], qR = ST[v];
-      update(L, R, qL, qR);
-      if (cnt_val[a[parent]] == 0)
-        res[q.pos] += 1;
+// Mo's Algorithm on Trees (0-indexed): path queries u..v in O((N + Q) * sqrt(N)).
+// Usage: MoOnTree mo(n); mo.addEdge(u,v); auto ans = mo.solve(qs, toggle, calc);
+// toggle(u): if (vis[u]) del(a[u]); else add(a[u]); vis[u] ^= 1;
+struct MoOnTree {
+    int n, LOG, timer = 0;
+    vector<vector<int>> g, up;
+    vector<int> st, en, tour, dep;
+    MoOnTree(int _n) : n(_n), LOG(32 - __builtin_clz(max(1, _n))),
+        g(_n), up(_n, vector<int>(LOG)), st(_n), en(_n), tour(2 * _n), dep(_n) {}
+    void addEdge(int u, int v) { g[u].push_back(v); g[v].push_back(u); }
+    void dfs(int u, int p) {
+        st[u] = timer; tour[timer++] = u;
+        up[u][0] = p;
+        for (int j = 1; j < LOG; ++j) up[u][j] = up[up[u][j - 1]][j - 1];
+        for (int v : g[u]) if (v != p) { dep[v] = dep[u] + 1; dfs(v, u); }
+        en[u] = timer; tour[timer++] = u;
     }
-    res[q.pos] += cur_ans;
-  }
-  return res;
-}
+    int lca(int u, int v) const {
+        if (dep[u] < dep[v]) swap(u, v);
+        int d = dep[u] - dep[v];
+        for (int j = 0; j < LOG; ++j) if ((d >> j) & 1) u = up[u][j];
+        if (u == v) return u;
+        for (int j = LOG - 1; j >= 0; --j)
+            if (up[u][j] != up[v][j]) u = up[u][j], v = up[v][j];
+        return up[u][0];
+    }
+    template <class Toggle, class Calc>
+    vector<long long> solve(const vector<pair<int, int>> &raw, Toggle toggle, Calc calc, int root = 0) {
+        timer = 0; dep[root] = 0; dfs(root, root);
+        struct Q { int l, r, extra, id; };
+        vector<Q> qs; qs.reserve(raw.size());
+        for (int i = 0; i < (int)raw.size(); ++i) {
+            auto [u, v] = raw[i];
+            if (st[u] > st[v]) swap(u, v);
+            int p = lca(u, v);
+            if (p == u) qs.push_back({st[u], st[v], -1, i});
+            else qs.push_back({en[u], st[v], p, i});
+        }
+        int B = max(1, (int)sqrt(2.0 * n));
+        sort(qs.begin(), qs.end(), [&](const Q &a, const Q &b) {
+            int ba = a.l / B, bb = b.l / B;
+            if (ba != bb) return ba < bb;
+            return (ba & 1) ? a.r > b.r : a.r < b.r;
+        });
+        vector<long long> ans(raw.size());
+        int L = 0, R = -1;
+        for (auto &q : qs) {
+            while (L > q.l) toggle(tour[--L]);
+            while (R < q.r) toggle(tour[++R]);
+            while (L < q.l) toggle(tour[L++]);
+            while (R > q.r) toggle(tour[R--]);
+            if (q.extra != -1) toggle(q.extra);
+            ans[q.id] = calc();
+            if (q.extra != -1) toggle(q.extra);
+        }
+        return ans;
+    }
+};

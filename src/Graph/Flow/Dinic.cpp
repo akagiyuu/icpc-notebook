@@ -1,4 +1,5 @@
-// 0-indexed Dinic MaxFlow, compatible with GomoryHu.cpp
+// Dinic MaxFlow (0-indexed): O(E*V^2), O(E*sqrt(V)) on unit networks.
+// Usage: DinicFlow f(n); f.addEdge(u,v,cap,bi); ll mf=f.maxFlow(s,t); Min-Cut S-side: f.dist[u]!=-1.
 struct DinicFlow {
     static constexpr int INF = 1e9;
     struct Edge { int u, v; long long cap, flow; };
