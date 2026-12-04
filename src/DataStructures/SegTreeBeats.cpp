@@ -9,29 +9,24 @@ struct SegTreeBeats {
     void init(int _n) {
         n = _n;
         mx.assign(4 * n + 5, -INF); smx.assign(4 * n + 5, -INF);
-        mn.assign(4 * n + 5, INF);  smn.assign(4 * n + 5, INF);
-        sum.assign(4 * n + 5, 0);   lz.assign(4 * n + 5, 0);
-        cmx.assign(4 * n + 5, 0);   cmn.assign(4 * n + 5, 0);
+        mn.assign(4 * n + 5, INF); smn.assign(4 * n + 5, INF);
+        sum.assign(4 * n + 5, 0); lz.assign(4 * n + 5, 0);
+        cmx.assign(4 * n + 5, 0); cmn.assign(4 * n + 5, 0);
     }
     void pull(int p) {
         int l = p << 1, r = p << 1 | 1;
         sum[p] = sum[l] + sum[r];
-        if (mx[l] == mx[r]) { mx[p] = mx[l]; cmx[p] = cmx[l] + cmx[r]; smx[p] = max(smx[l], smx[r]); }
-        else if (mx[l] > mx[r]) { mx[p] = mx[l]; cmx[p] = cmx[l]; smx[p] = max(smx[l], mx[r]); }
-        else { mx[p] = mx[r]; cmx[p] = cmx[r]; smx[p] = max(mx[l], smx[r]); }
-        if (mn[l] == mn[r]) { mn[p] = mn[l]; cmn[p] = cmn[l] + cmn[r]; smn[p] = min(smn[l], smn[r]); }
-        else if (mn[l] < mn[r]) { mn[p] = mn[l]; cmn[p] = cmn[l]; smn[p] = min(smn[l], mn[r]); }
-        else { mn[p] = mn[r]; cmn[p] = cmn[r]; smn[p] = min(mn[l], smn[r]); }
+        if (mx[l] == mx[r]) mx[p] = mx[l], cmx[p] = cmx[l] + cmx[r], smx[p] = max(smx[l], smx[r]);
+        else if (mx[l] > mx[r]) mx[p] = mx[l], cmx[p] = cmx[l], smx[p] = max(smx[l], mx[r]);
+        else mx[p] = mx[r], cmx[p] = cmx[r], smx[p] = max(mx[l], smx[r]);
+        if (mn[l] == mn[r]) mn[p] = mn[l], cmn[p] = cmn[l] + cmn[r], smn[p] = min(smn[l], smn[r]);
+        else if (mn[l] < mn[r]) mn[p] = mn[l], cmn[p] = cmn[l], smn[p] = min(smn[l], mn[r]);
+        else mn[p] = mn[r], cmn[p] = cmn[r], smn[p] = min(mn[l], smn[r]);
     }
-    void build(const vector<long long> &a, int p, int l, int r) { // a is 1-indexed
-        if (l == r) {
-            sum[p] = mx[p] = mn[p] = a[l];
-            cmx[p] = cmn[p] = 1; smx[p] = -INF; smn[p] = INF;
-            return;
-        }
+    void build(const vector<long long> &a, int p, int l, int r) {
+        if (l == r) { sum[p] = mx[p] = mn[p] = a[l]; cmx[p] = cmn[p] = 1; smx[p] = -INF; smn[p] = INF; return; }
         int m = (l + r) >> 1;
-        build(a, p << 1, l, m); build(a, p << 1 | 1, m + 1, r);
-        pull(p);
+        build(a, p << 1, l, m); build(a, p << 1 | 1, m + 1, r); pull(p);
     }
     void build(const vector<long long> &a) { init((int)a.size() - 1); build(a, 1, 1, n); }
     void apply_add(int p, int l, int r, long long v) {
@@ -42,15 +37,13 @@ struct SegTreeBeats {
     void apply_min(int p, long long v) {
         if (v >= mx[p]) return;
         sum[p] -= (mx[p] - v) * cmx[p];
-        if (mn[p] == mx[p]) mn[p] = v;
-        else if (smn[p] == mx[p]) smn[p] = v;
+        if (mn[p] == mx[p]) mn[p] = v; else if (smn[p] == mx[p]) smn[p] = v;
         mx[p] = v;
     }
     void apply_max(int p, long long v) {
         if (v <= mn[p]) return;
         sum[p] += (v - mn[p]) * cmn[p];
-        if (mx[p] == mn[p]) mx[p] = v;
-        else if (smx[p] == mn[p]) smx[p] = v;
+        if (mx[p] == mn[p]) mx[p] = v; else if (smx[p] == mn[p]) smx[p] = v;
         mn[p] = v;
     }
     void push(int p, int l, int r) {
@@ -64,22 +57,19 @@ struct SegTreeBeats {
         if (qr < l || r < ql || mx[p] <= v) return;
         if (ql <= l && r <= qr && smx[p] < v) { apply_min(p, v); return; }
         push(p, l, r); int m = (l + r) >> 1;
-        chmin(p << 1, l, m, ql, qr, v); chmin(p << 1 | 1, m + 1, r, ql, qr, v);
-        pull(p);
+        chmin(p << 1, l, m, ql, qr, v); chmin(p << 1 | 1, m + 1, r, ql, qr, v); pull(p);
     }
     void chmax(int p, int l, int r, int ql, int qr, long long v) {
         if (qr < l || r < ql || mn[p] >= v) return;
         if (ql <= l && r <= qr && smn[p] > v) { apply_max(p, v); return; }
         push(p, l, r); int m = (l + r) >> 1;
-        chmax(p << 1, l, m, ql, qr, v); chmax(p << 1 | 1, m + 1, r, ql, qr, v);
-        pull(p);
+        chmax(p << 1, l, m, ql, qr, v); chmax(p << 1 | 1, m + 1, r, ql, qr, v); pull(p);
     }
     void add(int p, int l, int r, int ql, int qr, long long v) {
         if (qr < l || r < ql) return;
         if (ql <= l && r <= qr) { apply_add(p, l, r, v); return; }
         push(p, l, r); int m = (l + r) >> 1;
-        add(p << 1, l, m, ql, qr, v); add(p << 1 | 1, m + 1, r, ql, qr, v);
-        pull(p);
+        add(p << 1, l, m, ql, qr, v); add(p << 1 | 1, m + 1, r, ql, qr, v); pull(p);
     }
     long long qsum(int p, int l, int r, int ql, int qr) {
         if (qr < l || r < ql) return 0;

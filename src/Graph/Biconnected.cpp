@@ -1,13 +1,13 @@
-// 2-Edge-Connected (Bridge Tree) & Vertex Biconnected (Block-Cut Tree), 0-indexed (handles multi-edges).
-// Usage: Biconnected bc(n); bc.addEdge(u,v); bc.run();
-// Bridge tree: bt=bc.bridgeTree() (comp=bc.ebcc[u]); Block-cut: bct=bc.blockCutTree() (orig<n, block>=n).
+// Bridges, Articulation Points, Bridge Tree (EBCC) & Block-Cut Tree (BCC), 0-indexed (multi-edges ok).
+// Usage: Biconnected bc(n); bc.addEdge(u,v); bc.run(); // bridges, isAP[u], bridgeTree(), blockCutTree()
 struct Biconnected {
     int n, m = 0, timer = 0, ebccCnt = 0;
     vector<vector<pair<int, int>>> g;
     vector<int> tin, low, stkE, stkV, ebcc;
-    vector<vector<int>> bcc; // each vertex biconnected component (blocks)
+    vector<char> isAP;
+    vector<vector<int>> bcc; // vertex biconnected components (blocks)
     vector<pair<int, int>> bridges;
-    Biconnected(int _n = 0) : n(_n), g(_n), tin(_n, 0), low(_n, 0), ebcc(_n, -1) {}
+    Biconnected(int _n = 0) : n(_n), g(_n), tin(_n, 0), low(_n, 0), ebcc(_n, -1), isAP(_n, 0) {}
     void addEdge(int u, int v) {
         if (u == v) return;
         g[u].push_back({v, m}); g[v].push_back({u, m}); ++m;
@@ -23,6 +23,7 @@ struct Biconnected {
                 low[u] = min(low[u], low[v]);
                 if (low[v] > tin[u]) bridges.push_back({u, v});
                 if (low[v] >= tin[u]) {
+                    if (pe != -1) isAP[u] = 1;
                     bcc.push_back({u});
                     while (true) {
                         int x = stkV.back(); stkV.pop_back();
@@ -32,6 +33,7 @@ struct Biconnected {
                 }
             }
         }
+        if (pe == -1 && ch > 1) isAP[u] = 1;
         if (pe == -1 && ch == 0) bcc.push_back({u});
         if (low[u] == tin[u]) {
             while (true) {
