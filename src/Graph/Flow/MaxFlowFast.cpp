@@ -8,7 +8,7 @@ struct MaxFlow {
     vector< Edge > edges;
     vector<int> head, current, h, avail;
     vector<long long> excess;
-    MaxFlow(int n) : n(n), head(n, -1), current(n, -1), h(n), avail(n), excess(n) {
+    MaxFlow(int _n) : n(_n), head(_n, -1), current(_n, -1), h(_n), avail(_n), excess(_n) {
         edges.clear();
     }
     int addEdge(int u, int v, int c, bool bi = false) {

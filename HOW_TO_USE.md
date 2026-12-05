@@ -264,13 +264,23 @@ python .github/scripts/build_notebook.py ./src -a "FPTU-SRO" -i "SRO" -o noteboo
 
 ---
 
-## 9. Checklist nhanh cho cả team trước & trong ngày thi Regional
+## 9. Meta ICPC Việt Nam (2021–2026) & Checklist ngày thi Regional Đà Nẵng
+
+### Tóm tắt Meta ra đề (Regional 2021–2025 + National & APAC 2026)
+
+- **Hình học (5/5 năm Regional, 1–2 bài/đề + National 2026 B):** Hay kết hợp Binary Search (2024 A), Sweep Line + SegTree + DSU (2025 C), Range DP (2025 H), Convex Hull / LCT (2023 A, E).
+- **Toán, Số học, Tổ hợp, Hàm sinh / NTT (5/5 năm, 2–4 bài/đề + National 2026 E, G):** Tần suất cao nhất ở nhóm bài phân loại huy chương — đặc biệt chú ý kiểm tra tràn 32-bit `int` khi dùng các file trong `Math/`.
+- **Interactive & Game Theory (5/6 mùa: 2021 G, 2022 I, 2023 D/M, 2024 E/M, 2025 G/L, National 2026 F, APAC 2026 B):** Đọc ngay `Magic/GameTheoryAndTips.tex` (đã có đủ Sprague-Grundy, Misère Nim, Staircase Nim, Green Hackenbush trên cây).
+- **Constructive + Đồ thị / Cây / Luồng (bùng nổ 2023–2026):** Rất hay gặp cặp MST + DSU + Tree (`KruskalTree.cpp`, `DSUonTree.cpp`, `HLD.cpp`), Parity/Bicoloring (`PotentialDSU.cpp`, `TwoSAT.cpp`, `Biconnected.cpp`), đường đi Euler (`EulerianPath.cpp`) và Luồng/MCMF (`MaxFlowMinCost.cpp`, `GraphTheorems.tex`).
+- **Xâu & Hậu tố (2023 H, 2024 H, 2025 F, National 2026 K, APAC 2026 A):** Đã phủ đủ Rolling Hash, KMP Automaton, Z-function, Suffix Array + LCP, SAM, Manacher, Eertree, Aho-Corasick.
+
+### Checklist trước & trong ngày thi
 
 1. **Buổi thi thử (Practice Session):**
    - Nộp thử 1 bài bật `#pragma GCC target("avx2,bmi2...")` xem máy chấm có bị `SIGILL` không.
-   - Kiểm tra phiên bản GCC (C++17/C++20), giới hạn stack (Linux ICPC thường unlimited hoặc = Memory Limit).
-2. **Khi chia việc đọc đề:**
+   - Kiểm tra phiên bản GCC (C++17/C++20), giới hạn stack (Linux ICPC thường unlimited hoặc bằng Memory Limit).
+2. **Khi chia việc đọc đề (5 tiếng, 13 bài A–M):**
    - Gặp bài **Interactive**: tuyệt đối tắt `FastIO` (hoặc gọi `FastIO::flush()`), dùng `cout << ... << endl;` hoặc `cout.flush()`, nhớ đọc kết quả chấm và thoát ngay nếu judge trả `-1`.
    - Gặp bài **Geometry**: cẩn thận sai số `EPS`, ưu tiên tọa độ nguyên nếu có thể, tuyệt đối không bật `fast-math`.
    - Gặp bài **Math / NTT / CRT**: kiểm tra lại toàn bộ phép nhân xem đã có `1LL *` hoặc `long long` chưa.
-   - Nếu chỉnh sửa thêm `Math/` hoặc `Geometry/` bị vượt 25 trang: xóa [`src/Graph/Flow/MaxFlowFast.cpp`](src/Graph/Flow/MaxFlowFast.cpp) (112 dòng, đã có `Dinic.cpp`) hoặc [`src/Geometry/Count Sub Convex.cpp`](src/Geometry/Count%20Sub%20Convex.cpp) (78 dòng) để lấy lại ngay ~2–3 cột.
+   - Nếu đồng đội chỉnh sửa thêm `Math/` hoặc `Geometry/` bị vượt 25 trang: xóa [`src/Graph/Flow/MaxFlowFast.cpp`](src/Graph/Flow/MaxFlowFast.cpp) (112 dòng, đã có `Dinic.cpp`) hoặc [`src/Geometry/Count Sub Convex.cpp`](src/Geometry/Count%20Sub%20Convex.cpp) (78 dòng) để lấy lại ngay ~2–3 cột.

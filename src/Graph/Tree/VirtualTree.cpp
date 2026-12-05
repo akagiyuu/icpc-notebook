@@ -4,7 +4,7 @@ struct VirtualTree {
     int n, LOG, timer;
     vector<vector<int>> g, up, vt;
     vector<int> tin, tout, dep;
-    VirtualTree(int _n) : n(_n), LOG(32 - __builtin_clz(_n)), timer(0),
+    VirtualTree(int _n) : n(_n), LOG(32 - __builtin_clz(max(1, _n))), timer(0),
         g(_n), up(_n, vector<int>(LOG)), vt(_n), tin(_n), tout(_n), dep(_n) {}
     void addEdge(int u, int v) { g[u].push_back(v); g[v].push_back(u); }
     void dfs(int u, int p) {
